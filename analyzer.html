@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Analyzer</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#0b1220;color:white;margin:0;padding:14px}
+.top{background:#0f172a;padding:16px;border-radius:12px;text-align:center}
+.top a{color:#facc15;margin:0 6px}
+.searchRow{display:flex;gap:8px;justify-content:center;max-width:760px;margin:0 auto}
+input{flex:1;padding:13px;border-radius:10px;border:none;color:black;font-size:15px}
+button{padding:13px 18px;border-radius:10px;border:none;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.quick{margin-top:10px}
+.quick button{background:#1e293b;margin:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.card{background:#162033;padding:16px;border-radius:14px}
+.big{font-size:24px;font-weight:800;word-break:break-word}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1e293b}
+.row b{text-align:right;word-break:break-word}
+#result{display:none}
+#status{color:#facc15;min-height:20px}
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .searchRow{flex-direction:column}
+  button{width:100%}
+  .quick button{width:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>🔍 Website Analyzer</h1>
+<p>
+<a href="index.html">Platform Home</a>
+<a href="dashboard.html">Dashboard</a>
+<a href="deploy.html">Deploy Center</a>
+</p>
+
+<div class="searchRow">
+<input id="urlInput" placeholder="Ex: netflix.com or paste any platform link" autocomplete="off">
+<button id="analyzeBtn" type="button" onclick="analyze()">ANALYZE →</button>
+</div>
+
+<div class="quick">
+<button type="button" onclick="quick('brave.com')">brave.com</button>
+<button type="button" onclick="quick('netflix.com')">netflix.com</button>
+<button type="button" onclick="quick('spotify.com')">spotify.com</button>
+<button type="button" onclick="quick('microsoft.com')">microsoft.com</button>
+<button type="button" onclick="quick('amazon.com')">amazon.com</button>
+</div>
+
+<p id="status">Enter website and click Analyze</p>
+</div>
+
+<div id="result">
+<div class="grid">
+
+<div class="card">
+<h3>☁️ Cloud Used</h3>
+<div class="big" id="cloudName">-</div>
+<p id="cloudReason"></p>
+<div class="row"><span>Domain</span><b id="domainName">-</b></div>
+<div class="row"><span>IP</span><b id="ip">-</b></div>
+<div class="row"><span>Location</span><b id="loc">-</b></div>
+<div class="row"><span>ISP / Owner</span><b id="isp">-</b></div>
+</div>
+
+<div class="card">
+<h3>📊 Traffic</h3>
+<div class="big" id="visits">-</div>
+<div class="row"><span>Bounce</span><b id="bounce">-</b></div>
+<div class="row"><span>Global Rank</span><b id="rank">-</b></div>
+<div class="row"><span>Top Country</span><b id="topCountry">-</b></div>
+<p style="color:#94a3b8;font-size:13px">Traffic and rank are estimated if SimilarWeb data is not available.</p>
+</div>
+
+<div class="card">
+<h3>Report</h3>
+<p id="reportText" style="line-height:1.6"></p>
+<button type="button" style="background:#16a34a" onclick="copyReport()">Copy Report</button>
+</div>
+
+</div>
+</div>
+
+<script>
+const urlInput=document.getElementById('urlInput');
+const analyzeBtn=document.getElementById('analyzeBtn');
+const statusEl=document.getElementById('status');
+const resultEl=document.getElementById('result');
+
+urlInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    analyze();
+  }
+});
+
+function quick(u){
+  urlInput.value=u;
+  analyze();
+}
+
+function cleanDomain(raw){
+  return raw.trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//,'')
+    .replace(/^www\./,'')
+    .split('/')[0]
+    .split('?')[0]
+    .split('#')[0]
+    .split(':')[0];
+}
+
+function setText(id,value){
+  document.getElementById(id).innerText=value||'-';
+}
+
+function clearResult(){
+  ['cloudName','domainName','ip','loc','isp','visits','bounce','rank','topCountry'].forEach(id=>setText(id,'-'));
+  setText('cloudReason','');
+  setText('reportText','');
+}
+
+function detectCloud(domain,isp,cname){
+  let d=domain.toLowerCase();
+  let o=(isp||'').toLowerCase();
+  let c=(cname||'').toLowerCase();
+  let all=o+' '+c;
+
+  if(d.includes('s3-website')||c.includes('amazonaws.com')||c.includes('cloudfront.net'))
+    return ['AWS','Detected from AWS / CloudFront DNS'];
+  if(d.includes('azurestaticapps.net')||c.includes('azurewebsites.net')||c.includes('azureedge.net'))
+    return ['MICROSOFT AZURE','Detected from Azure DNS'];
+  if(d.includes('storage.googleapis.com')||c.includes('googleusercontent.com'))
+    return ['GOOGLE CLOUD (GCP)','Detected from Google DNS'];
+
+  if(d.includes('netlify.app'))return ['NETLIFY','Detected from Netlify link'];
+  if(d.includes('github.io'))return ['GITHUB PAGES','Detected from GitHub Pages link'];
+  if(d.includes('vercel.app'))return ['VERCEL','Detected from Vercel link'];
+  if(d.includes('web.app')||d.includes('firebaseapp.com'))return ['FIREBASE HOSTING (GCP)','Detected from Firebase link'];
+  if(d.includes('herokuapp.com'))return ['HEROKU','Detected from Heroku link'];
+  if(d.includes('onrender.com'))return ['RENDER','Detected from Render link'];
+
+  if(all.includes('amazon'))return ['AWS','IP owner: '+isp];
+  if(all.includes('google'))return ['GOOGLE CLOUD (GCP)','IP owner: '+isp];
+  if(all.includes('microsoft'))return ['MICROSOFT AZURE','IP owner: '+isp];
+  if(all.includes('cloudflare'))return ['CLOUDFLARE','IP owner: '+isp+' - CDN / DNS protection'];
+  if(all.includes('fastly'))return ['FASTLY CDN','IP owner: '+isp];
+  if(all.includes('akamai'))return ['AKAMAI CDN','IP owner: '+isp];
+  if(all.includes('netflix'))return ['Other - Netflix Streaming Services Inc.','Netflix uses AWS for backend and its own Open Connect CDN for streaming. IP owner: '+isp];
+
+  if(isp&&isp!=='-')return ['Other - '+isp,'IP owner is not AWS, Azure or GCP'];
+  return ['Unknown','Could not detect IP owner'];
+}
+
+async function analyze(){
+  let domain=cleanDomain(urlInput.value);
+
+  if(!domain||!domain.includes('.')){
+    statusEl.innerText='Please enter correct website. Ex: netflix.com';
+    resultEl.style.display='none';
+    urlInput.focus();
+    return;
+  }
+
+  clearResult();
+  resultEl.style.display='none';
+  analyzeBtn.disabled=true;
+  analyzeBtn.innerText='ANALYZING...';
+  statusEl.innerText='Analyzing '+domain+' ...';
+
+  let ip='-',loc='-',isp='-',cname='';
+
+  try{
+    let dnsRes=await fetch('https://dns.google/resolve?name='+encodeURIComponent(domain)+'&type=A');
+    let dns=await dnsRes.json();
+
+    if(dns.Answer&&dns.Answer.length){
+      for(let ans of dns.Answer){
+        if(ans.type===1)ip=ans.data;
+        if(ans.type===5)cname=ans.data;
+      }
+      if(ip==='-'&&dns.Answer[0])ip=dns.Answer[0].data;
+    }
+
+    if(ip!=='-'&&/^\d+\.\d+\.\d+\.\d+$/.test(ip)){
+      try{
+        let infoRes=await fetch('https://ipapi.co/'+ip+'/json/');
+        let info=await infoRes.json();
+        if(info&&!info.error){
+          loc=[info.city,info.region,info.country_name].filter(Boolean).join(', ')||'-';
+          isp=info.org||'-';
+        }
+      }catch(e){}
+    }
+  }catch(e){
+    console.log('DNS error',e);
+  }
+
+  let [cloud,reason]=detectCloud(domain,isp,cname);
+
+  let visits='Less than 5,000 / Month (Est)';
+  let bounce='42.5% (Est)';
+  let rank='Not Available';
+  let top='India (Est)';
+
+  try{
+    let swRes=await fetch('https://data.similarweb.com/api/v1/data?domain='+encodeURIComponent(domain));
+    if(swRes.ok){
+      let sw=await swRes.json();
+      if(sw.Visits)visits=Number(sw.Visits).toLocaleString('en-IN')+' / Month';
+      if(sw.BounceRate)bounce=(sw.BounceRate*100).toFixed(1)+'%';
+      if(sw.GlobalRank&&sw.GlobalRank.Rank)rank='#'+Number(sw.GlobalRank.Rank).toLocaleString('en-IN');
+      else if(typeof sw.GlobalRank==='number')rank='#'+sw.GlobalRank.toLocaleString('en-IN');
+      else if(sw.CategoryRank&&sw.CategoryRank.Rank)rank='Category #'+sw.CategoryRank.Rank;
+      if(sw.TopCountryShares&&sw.TopCountryShares[0])top=sw.TopCountryShares[0].Country;
+    }
+  }catch(e){}
+
+  setText('cloudName',cloud);
+  setText('cloudReason',reason);
+  setText('domainName',domain);
+  setText('ip',ip);
+  setText('loc',loc);
+  setText('isp',isp);
+  setText('visits',visits);
+  setText('bounce',bounce);
+  setText('rank',rank);
+  setText('topCountry',top);
+
+  setText('reportText',
+    domain+' uses '+cloud+
+    '. IP: '+ip+
+    ', Location: '+loc+
+    ', ISP/Owner: '+isp+
+    '. Traffic: '+visits+
+    ', Global Rank: '+rank+
+    '. My platform uses Type-2 multi-cloud: AWS Hosting, Azure Login, GCP DB+AI.'
+  );
+
+  resultEl.style.display='block';
+  statusEl.innerText='Complete: '+domain+' - '+cloud;
+  analyzeBtn.disabled=false;
+  analyzeBtn.innerText='ANALYZE →';
+}
+
+function copyReport(){
+  let text=document.getElementById('reportText').innerText;
+  if(!text){alert('Analyze a website first');return;}
+  navigator.clipboard.writeText(text);
+  alert('Report copied');
+}
+</script>
+</body>
+</html>

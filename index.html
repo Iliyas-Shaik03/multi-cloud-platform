@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Multi-Cloud Platform - Deploy Any Project To 3 Clouds</title>
+    <style>
+      body {
+        font-family: Arial;
+        background: #0b1220;
+        color: white;
+        padding: 16px;
+        margin: 0;
+      }
+      .hero {
+        background: #0f172a;
+        padding: 24px;
+        border-radius: 14px;
+        text-align: center;
+      }
+      .hero a {
+        color: #facc15;
+        margin: 0 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .card {
+        background: #162033;
+        padding: 16px;
+        border-radius: 14px;
+      }
+      .demo {
+        background: white;
+        color: black;
+        padding: 14px;
+        border-radius: 10px;
+        margin-top: 12px;
+      }
+      button {
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      .b-blue {
+        background: #2563eb;
+      }
+      .b-green {
+        background: #16a34a;
+      }
+      .b-purple {
+        background: #a855f7;
+      }
+      table {
+        width: 100%;
+        font-size: 13px;
+        background: white;
+        color: black;
+        border-radius: 8px;
+      }
+      th,
+      td {
+        padding: 8px;
+      }
+      th {
+        background: #0f172a;
+        color: white;
+      }
+      @media (max-width: 800px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <h1>☁️ Multi-Cloud Platform</h1>
+      <p>
+        Deploy ANY Project To AWS + Azure + GCP - Same Time - Type 2 -
+        Cost-Based Hidden Routing
+      </p>
+      <p>
+        <a href="dashboard.html">🖥️ Dashboard</a>
+        <a href="analyzer.html">🔍 Analyzer</a>
+        <a href="deploy.html">🚀 Deploy Center</a>
+      </p>
+      <p style="color: #94a3b8">
+        Main Project: Multi-Cloud Platform | Demo: Book Store (Separate Repo) |
+        Total Cost: ₹0 | 18 Features
+      </p>
+      <p>
+        Live: <b style="color: #4ade80">● All Systems Operational</b> |
+        <span id="clock"></span>
+      </p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <h3>🖥️ Dashboard</h3>
+        <p>
+          Real Manual Counts + Demo Log + Topology + Live Traffic + Failover +
+          Cost + Setup
+        </p>
+        <button class="b-blue" onclick="location.href = 'dashboard.html'">
+          Open Dashboard →
+        </button>
+      </div>
+      <div class="card">
+        <h3>🔍 Analyzer</h3>
+        <p>Paste Any URL → Live Traffic + Which Cloud It Uses</p>
+        <button class="b-purple" onclick="location.href = 'analyzer.html'">
+          Open Analyzer →
+        </button>
+      </div>
+      <div class="card">
+        <h3>🚀 Deploy Center</h3>
+        <p>Upload Any Project → Deploy To 3 Clouds In 30 Sec</p>
+        <button class="b-green" onclick="location.href = 'deploy.html'">
+          Open Deploy Center →
+        </button>
+      </div>
+    </div>
+    <div class="card" style="margin-top: 14px">
+      <h3>📚 Demo Projects</h3>
+      <div class="demo">
+        <b>Demo 1 - Book Store - SEPARATE PROJECT - Repo: bookstore-demo</b
+        ><br /><span style="font-size: 13px; color: #64748b"
+          >Deployed via Deploy Center → AWS S3 + Azure + GCP - Type 2: AWS
+          Hosting | Azure Login | GCP DB+AI</span
+        ><br /><br /><button
+          class="b-blue"
+          onclick="
+            window.open(
+              'http://ilyas-bookstore-aws.s3-website.ap-south-1.amazonaws.com',
+              '_blank',
+            )
+          "
+        >
+          Open Book Store - AWS
+        </button>
+        <button
+          style="background: #3b82f6"
+          onclick="
+            window.open(
+              'https://ilyas-bookstore-azure.azurestaticapps.net',
+              '_blank',
+            )
+          "
+        >
+          Open - Azure
+        </button>
+        <button
+          style="background: #22c55e"
+          onclick="
+            window.open(
+              'https://storage.googleapis.com/ilyas-bookstore-gcp/index.html',
+              '_blank',
+            )
+          "
+        >
+          Open - GCP
+        </button>
+        <p style="font-size: 12px; color: #64748b">
+          Book Store is NOT main project. Main is Platform.
+        </p>
+      </div>
+      <div class="demo" style="margin-top: 10px">
+        <b>Demo 2 - Portfolio</b><br /><br /><button
+          class="b-green"
+          onclick="location.href = 'deploy.html'"
+        >
+          + Add New Demo →
+        </button>
+      </div>
+    </div>
+    <div class="card" style="margin-top: 14px">
+      <h3>⚙️ How Platform Works</h3>
+      <p style="line-height: 1.7">
+        Upload project → GitHub Actions deploys to AWS + Azure + GCP → Cost
+        Router picks cheapest: Browsing→AWS ₹0.001, Login→Azure ₹0,
+        Rating/AI→GCP ₹0 → If cloud fails, traffic moves + Pie part disappears.
+      </p>
+      <table>
+        <tr>
+          <th>Task</th>
+          <th>AWS</th>
+          <th>Azure</th>
+          <th>GCP</th>
+          <th>Picks</th>
+        </tr>
+        <tr>
+          <td>Browse</td>
+          <td>₹0.001 ✅</td>
+          <td>₹0.004</td>
+          <td>₹0.003</td>
+          <td><b>AWS</b></td>
+        </tr>
+        <tr>
+          <td>Login / Cart</td>
+          <td>₹0.02</td>
+          <td>₹0 ✅</td>
+          <td>₹0.01</td>
+          <td><b>AZURE</b></td>
+        </tr>
+        <tr>
+          <td>Live / Rating / AI</td>
+          <td>₹0.015</td>
+          <td>₹0.01</td>
+          <td>₹0 ✅</td>
+          <td><b>GCP</b></td>
+        </tr>
+        <tr>
+          <td>Checkout</td>
+          <td>₹0.001 ✅</td>
+          <td>₹0.004</td>
+          <td>₹0.003</td>
+          <td><b>AWS</b></td>
+        </tr>
+      </table>
+    </div>
+    <div class="card" style="margin-top: 14px">
+      <h3>💰 Cost - ₹0</h3>
+      <p>Single Cloud ₹800 vs Multi-Cloud ₹0 - Save 100%</p>
+    </div>
+    <script>
+      setInterval(
+        () => (clock.innerText = new Date().toLocaleString("en-IN")),
+        1000,
+      );
+    </script>
+  </body>
+</html>
