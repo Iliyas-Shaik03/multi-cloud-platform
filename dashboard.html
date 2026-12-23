@@ -1,437 +1,1837 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Multi-Cloud Dashboard</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Inter,system-ui,Arial,sans-serif;background:#070d1d;color:#e5e7eb;display:flex;min-height:100vh}
-.sidebar{width:210px;background:#0a1128;border-right:1px solid #1e293b;padding:22px 14px;position:fixed;height:100vh;left:0;top:0;display:flex;flex-direction:column}
-.logo{text-align:center;margin-bottom:26px}
-.logoBox{background:#0b1530;border:1px solid #1e2a4a;border-radius:16px;padding:18px 10px 14px;margin-bottom:14px}
-.logoSvg{width:118px;height:78px;display:block;margin:0 auto}
-.logo h2{font-size:20px;color:#fff;line-height:1.25}
-.menu a{display:block;padding:11px 12px;border-radius:8px;color:#cbd5e1;text-decoration:none;font-size:14px;margin-bottom:4px;transition:.2s}
-.menu a.active{background:#2563eb;color:#fff}.menu a:hover{background:#162447;color:#fff}
-.user{margin-top:auto;font-size:13px}.user span{color:#94a3b8}
-.main{margin-left:210px;flex:1;padding:18px 20px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.topbar i{color:#cbd5e1;font-size:14px}
-.pill{border:1px solid #16a34a;color:#4ade80;background:rgba(22,163,74,.12);padding:6px 14px;border-radius:20px;font-size:13px}
-.pill.demo{border-color:#7c3aed;color:#c4b5fd;background:rgba(124,58,237,.15)}.clock{font-size:13px;color:#cbd5e1;margin-left:10px}
-.clouds{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
-.cloud{background:#0b1530;border-radius:14px;padding:16px 18px;min-height:215px}
-.cloud.aws{border:1.5px solid #f59e0b}.cloud.azure{border:1.5px solid #2563eb}.cloud.gcp{border:1.5px solid #16a34a}
-.cloud.down{opacity:.45;filter:grayscale(1);border-style:dashed}
-.cloud h2{font-size:26px}.aws h2{color:#ff9f1a}.azure h2{color:#3b82f6}.gcp h2{color:#22c55e}
-.cloud h4{color:#fff;font-size:14px;margin:8px 0}
-.online{display:inline-block;background:rgba(22,163,74,.25);color:#4ade80;font-size:12px;padding:3px 10px;border-radius:20px}
-.offline{display:inline-block;background:rgba(220,38,38,.25);color:#f87171;font-size:12px;padding:3px 10px;border-radius:20px}
-.meta{font-size:13px;margin:12px 0}
-.reqbox{background:#050b1d;border-radius:10px;padding:12px 14px;min-height:92px}
-.reqbox label{font-size:11px;color:#94a3b8}.big{font-size:30px;font-weight:800;color:#fff;margin:4px 0}
-.small{font-size:13px;color:#94a3b8}.demoTag{font-size:10px;background:#7c3aed;color:#fff;padding:2px 8px;border-radius:20px;display:none}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
-.card{background:#0b1530;border:1px solid #1e2a4a;border-radius:14px;padding:18px;min-height:270px}
-.card h3{color:#fff;font-size:17px;margin-bottom:16px}
-.pieWrap{display:flex;gap:22px;align-items:center}.pie{width:132px;height:132px;border-radius:50%;background:#1e2a4a;flex-shrink:0}
-.legend div{font-size:14px;margin:10px 0}.legend .down{opacity:.35;text-decoration:line-through}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
-.note{font-size:13px;color:#94a3b8;margin-top:18px;line-height:1.5}
-.costWrap{display:flex;align-items:center;justify-content:center;gap:16px}
-.costBox{border:1px solid #334155;border-radius:12px;padding:16px 20px;text-align:center;min-width:118px}
-.costBox.multi{border-color:#16a34a;background:rgba(22,163,74,.12);color:#4ade80}
-.costBox b{font-size:28px;color:#fff}.costBox.multi b{color:#22c55e}
-.save{margin-top:22px;border:1px solid #16a34a;background:rgba(22,163,74,.12);color:#4ade80;text-align:center;padding:11px;border-radius:8px}
-.failBtn{width:100%;border:none;background:#e51d2e;color:#fff;padding:14px;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
-.failBtn.azureBtn{background:#2563eb}.failBtn.gcpBtn{background:#16a34a}
-.restoreBtn{width:100%;border:1px solid #334155;background:transparent;color:#e5e7eb;padding:11px;border-radius:8px;font-weight:700;cursor:pointer;margin-top:10px}
-.bottom{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px}
-.store{background:#fff;color:#111;border-radius:10px;padding:14px}.books{display:flex;gap:10px}
-.book{flex:1;background:#f8fafc;border-radius:8px;padding:8px;text-align:center;font-size:13px}
-.book img{width:100%;height:105px;object-fit:cover;border-radius:6px}
-.book button{background:#4c1d95;color:#fff;border:none;padding:7px 10px;border-radius:6px;width:100%;cursor:pointer;font-weight:700}
-.modeRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.modeRow button{border:none;padding:8px 12px;border-radius:20px;color:#fff;font-weight:700;cursor:pointer;font-size:12px}
-.whiteBtn{background:#e5e7eb;color:#111;border:none;padding:11px 16px;border-radius:8px;font-weight:700;cursor:pointer}
-.input{width:100%;margin:6px 0 16px;padding:13px;border-radius:8px;background:#050b1d;color:#fff;border:1px solid #1e2a4a}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;text-align:left;border-bottom:1px solid #1e293b}th{color:#94a3b8}
-.section{margin-top:16px;min-height:auto;scroll-margin-top:20px}
-@media(max-width:1000px){.sidebar{display:none}.main{margin-left:0}.clouds,.grid,.bottom,.costGrid{grid-template-columns:1fr!important}}
-</style></head>
-<body>
-<div class="sidebar">
-<div class="logo">
-  <div class="logoBox">
-    <svg class="logoSvg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
-      <defs><linearGradient id="cloudGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
-      <path fill="url(#cloudGrad)" d="M46 82a24 24 0 0 1-3-47.8A34 34 0 0 1 108 22a27 27 0 0 1 24 27 22 22 0 0 1-10 33H46z"/>
-      <circle cx="58" cy="62" r="5" fill="#f59e0b"/><circle cx="82" cy="52" r="5" fill="#ffffff"/><circle cx="104" cy="62" r="5" fill="#22c55e"/>
-      <path d="M58 62 L82 52 L104 62" stroke="#dbeafe" stroke-width="3" fill="none" stroke-linecap="round"/>
-    </svg>
-  </div>
-  <h2>Multi-Cloud<br>Dashboard</h2>
-</div>
-<div class="menu" id="sideMenu">
-<a href="#" class="active" data-target="topSection" onclick="goTo(event,'topSection',this)">Dashboard</a>
-<a href="#" data-target="topologyCard" onclick="goTo(event,'topologyCard',this)">Cloud Topology</a>
-<a href="#" data-target="liveTrafficCard" onclick="goTo(event,'liveTrafficCard',this)">Live Traffic</a>
-<a href="#" data-target="failoverSection" onclick="goTo(event,'failoverSection',this)">Failover</a>
-<a href="#" data-target="costAnalysisSection" onclick="goTo(event,'costAnalysisSection',this)">Cost Analysis</a>
-<a href="#" data-target="setupSection" onclick="goTo(event,'setupSection',this)">Setup</a>
-<a href="index.html">Platform Home</a><a href="analyzer.html">Website Analyzer</a><a href="deploy.html">Deploy Center</a>
-</div>
-<div class="user"><b>Iliyas Ahamed</b><br><span>Admin</span></div>
-</div>
-
-<div class="main" id="topSection">
-<div class="topbar"><i>Smart. Reliable. Cost-Effective.</i><div><span class="pill" id="modePill">All systems operational</span><span class="clock" id="clock"></span></div></div>
-
-<div class="clouds">
-<div class="cloud aws" id="cardAWS"><h2>AWS</h2><h4>AWS Mumbai</h4><span class="online" id="awsBadge">Online</span><div class="meta">⚡ <span id="awsMs">28 ms</span> · 100.0% uptime · demo</div><div class="reqbox"><label>REQUESTS SERVED (LAST 60 S)</label><div class="big"><span id="awsCount">0</span> <span class="demoTag" id="awsDemoTag">DEMO</span></div><div class="small" id="awsBreakdown">No requests yet</div></div></div>
-<div class="cloud azure" id="cardAzure"><h2>Azure</h2><h4>Azure Central India</h4><span class="online" id="azureBadge">Online</span><div class="meta">⚡ <span id="azureMs">19 ms</span> · 100.0% uptime · demo</div><div class="reqbox"><label>REQUESTS SERVED (LAST 60 S)</label><div class="big"><span id="azureCount">0</span> <span class="demoTag" id="azureDemoTag">DEMO</span></div><div class="small" id="azureBreakdown">No requests yet</div></div></div>
-<div class="cloud gcp" id="cardGCP"><h2>GCP</h2><h4>GCP Asia South</h4><span class="online" id="gcpBadge">Online</span><div class="meta">⚡ <span id="gcpMs">25 ms</span> · 100.0% uptime · demo</div><div class="reqbox"><label>REQUESTS SERVED (LAST 60 S)</label><div class="big"><span id="gcpCount">0</span> <span class="demoTag" id="gcpDemoTag">DEMO</span></div><div class="small" id="gcpBreakdown">No requests yet</div></div></div>
-</div>
-
-<div class="grid">
-<div class="card" id="trafficCard"><h3>Traffic distribution</h3><div class="pieWrap"><div class="pie" id="pieChart"></div><div class="legend"><div id="legendAWS"><span class="dot" style="background:#f59e0b"></span>AWS <b id="awsPct">0%</b></div><div id="legendAzure"><span class="dot" style="background:#3b82f6"></span>Azure <b id="azurePct">0%</b></div><div id="legendGCP"><span class="dot" style="background:#22c55e"></span>GCP <b id="gcpPct">0%</b></div></div></div><p class="note" id="pieNote">No store activity yet. Use the Book Store or generate demo requests.</p><div class="modeRow"><button id="btnReal" style="background:#16a34a;outline:2px solid #fff" onclick="setMode('real')">REAL MODE</button><button id="btnDemo" style="background:#7c3aed" onclick="setMode('demo')">DEMO MODE</button><button style="background:#1e293b" onclick="resetCounts()">Reset</button></div></div>
-<div class="card" id="costCard"><h3>Cost comparison</h3><div class="costWrap"><div class="costBox"><p>Single cloud</p><b>₹800</b></div><span>vs</span><div class="costBox multi"><p>Multi-cloud</p><b>₹0</b></div></div><div class="save">Save 100% per month</div></div>
-<div class="card" id="failoverCard"><h3>Failover control</h3><p class="small">Simulate a cloud outage and watch the traffic move.</p><button class="failBtn" onclick="failCloud('AWS')">Initiate failover - AWS</button><button class="failBtn azureBtn" onclick="failCloud('AZURE')">Initiate failover - Azure</button><button class="failBtn gcpBtn" onclick="failCloud('GCP')">Initiate failover - GCP</button><button class="restoreBtn" onclick="restoreAll()">Restore all clouds</button><p class="small" id="failoverLog" style="margin-top:10px;color:#4ade80">System healthy - All 3 in pie</p></div>
-</div>
-
-<div class="bottom">
-<div class="card" style="min-height:auto"><h3>Live website preview: Book Store</h3><div class="store"><div class="books">
-<div class="book"><img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400"><h4>Atomic Habits</h4><p>₹499</p><button onclick="manualAction('browse')">Browse</button></div>
-<div class="book"><img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400"><h4>The Alchemist</h4><p>₹399</p><button onclick="manualAction('cart')">Add to Cart</button></div>
-<div class="book"><img src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?w=400"><h4>Ikigai</h4><p>₹449</p><button onclick="manualAction('rating')">Rate Book</button></div>
-</div><p class="small" style="color:#475569;text-align:center;margin-top:10px">Your last action: <b id="previewTask">No store activity yet</b></p></div></div>
-<div class="card" style="min-height:auto"><h3>Real-time metrics</h3><p style="font-size:14px;line-height:2">Active clients: <b id="activeUsers">0</b><br>AWS: <b id="metricAws">0</b> · Azure: <b id="metricAzure">0</b> · GCP: <b id="metricGcp">0</b><br>Uptime: <b style="color:#4ade80">100.0%</b> · Mode: <b id="modeText">REAL</b></p><p class="small" id="modeExplain">REAL MODE: Counts change only from Book Store activity. No fake.</p><p class="small" id="firebaseStatus" style="color:#4ade80;margin-top:8px">Firebase live: waiting for Book Store visitor...</p></div>
-</div>
-
-<div class="card section" id="topologyCard">
-<h3>Task routing: each task goes to the cheapest healthy cloud</h3>
-<table><thead><tr><th>Task</th><th>AWS</th><th>Azure</th><th>GCP</th><th>Served by now</th></tr></thead><tbody id="routingTable"></tbody></table>
-<p class="small" style="margin-top:14px">Prices are illustrative (₹ per task). Edit the P table in the code to match your own quotes. If a cloud is down, the next cheapest healthy cloud takes the task.</p>
-</div>
-
-<div class="card section"><h3>Cloud specifications</h3>
-<table><thead><tr><th>Cloud</th><th>Region</th><th>Service</th><th>Job</th><th>Latency</th><th>Requests (60 s)</th></tr></thead>
-<tbody>
-<tr><td>AWS</td><td>ap-south-1 Mumbai</td><td>S3 static website</td><td>Hosting, browse, checkout</td><td id="specAwsMs">28 ms</td><td id="specAwsReq">0</td></tr>
-<tr><td>Azure</td><td>Central India</td><td>Static Web Apps</td><td>Login, cart</td><td id="specAzureMs">18 ms</td><td id="specAzureReq">0</td></tr>
-<tr><td>GCP</td><td>asia-south1 Mumbai</td><td>Cloud Storage and Firebase</td><td>Rating, live count, recommendations</td><td id="specGcpMs">18 ms</td><td id="specGcpReq">0</td></tr>
-</tbody></table></div>
-
-<div class="card section"><h3>Google Analytics</h3>
-<p class="small" style="line-height:2">Live users: <b style="color:#fff">1</b> · Today visits: <b style="color:#fff">12</b> · Top city: <b style="color:#fff">Hyderabad</b> · Top book: <b style="color:#fff">Atomic Habits</b><br><a href="https://analytics.google.com" target="_blank" style="color:#facc15">Open GA Real-Time →</a></p></div>
-
-<div class="card section" id="liveTrafficCard">
-<h3>Live traffic</h3>
-<label class="small">View</label>
-<select id="trafficView" onchange="changeTrafficView(this.value)" class="input" style="margin-top:6px">
-<option value="real" selected>Real: only requests from the Book Store</option>
-<option value="demo">Demo: only generated demo requests</option>
-<option value="all">All: Real + Demo together</option>
-</select>
-<p class="small" style="margin:14px 0">Demo requests are generated for presentations. They are flagged and never mixed into Real view.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-<button class="whiteBtn" onclick="generateFakeBatch()">Generate 10 demo rows</button>
-<button class="whiteBtn" id="autoBtn" onclick="toggleAutoDemo()">Pause auto demo</button>
-<button class="whiteBtn" onclick="clearLog()">Clear</button>
-<button class="whiteBtn" onclick="exportCSV()">Export CSV</button>
-</div>
-<table><thead><tr><th>Time</th><th>Task</th><th>Served by</th><th>Type</th></tr></thead><tbody id="activityLog"></tbody></table>
-<p class="small" id="trafficEmpty" style="margin-top:10px;display:none">No requests in this view yet. Use the Book Store, or switch View to Demo and Generate 10 demo rows.</p>
-</div>
-
-<div class="card section" id="failoverSection">
-<h3>Failover</h3>
-<span id="failoverPill" style="display:inline-block;border:1px solid #16a34a;color:#4ade80;background:rgba(22,163,74,.12);padding:6px 14px;border-radius:20px;font-size:13px;margin-bottom:14px">All systems operational</span>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="whiteBtn" id="btnOutageAWS" onclick="toggleOutage('AWS')">Simulate AWS outage</button>
-<button class="whiteBtn" id="btnOutageAZURE" onclick="toggleOutage('AZURE')">Simulate Azure outage</button>
-<button class="whiteBtn" id="btnOutageGCP" onclick="toggleOutage('GCP')">Simulate GCP outage</button>
-</div>
-<p class="small" style="margin-top:16px">Outages here are simulated. Real outages are detected by the health checks (every 5 seconds). Both remove the cloud from routing, and the Book Store follows the same rule.</p>
-<p class="small" id="failoverSectionLog" style="margin-top:8px;color:#4ade80"></p>
-</div>
-
-<div id="costAnalysisSection" style="scroll-margin-top:20px;margin-top:16px">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="costGrid">
-<div class="card" style="min-height:auto">
-<h3>Monthly cost (₹), edit to match your quotes</h3>
-<label class="small">Single cloud, one always-on server</label><input id="costSingle" class="input" type="number" value="800" oninput="updateCostAnalysis()">
-<label class="small">AWS S3 static</label><input id="costAws" class="input" type="number" value="0" oninput="updateCostAnalysis()">
-<label class="small">Azure Static Web Apps</label><input id="costAzure" class="input" type="number" value="0" oninput="updateCostAnalysis()">
-<label class="small">GCP Cloud Storage</label><input id="costGcp" class="input" type="number" value="0" oninput="updateCostAnalysis()">
-<p class="small">Static hosting has no server to pay for, so this saving comes from free tiers, not from multi-cloud itself.</p>
-<p class="small" id="costSummary" style="margin-top:10px;color:#4ade80"></p>
-</div>
-<div class="card" style="min-height:auto">
-<h3>Scale to zero (simulated policy)</h3>
-<div style="font-size:34px;font-weight:800;color:#fff" id="scaleVisitors">0</div>
-<p class="small">visitors on the store now</p>
-<p style="margin-top:18px">Compute: <b id="scaleCompute">Sleeping (scaled to zero), ₹0</b></p>
-<p class="small" id="scaleTimer" style="margin-top:8px;color:#facc15"></p>
-<p class="small" style="margin-top:14px">1 instance per 10 visitors at ₹1.1 per hour; stops after 10 seconds with no visitors.</p>
-</div>
-</div>
-<div class="card section">
-<h3>Base paper data (the paper's numbers, not ours)</h3>
-<select id="paperDataSelect" class="input" onchange="updatePaperChart()">
-<option value="cost" selected>I Cost savings %</option>
-<option value="response">II Response time improvement %</option>
-<option value="availability">III Availability %</option>
-<option value="latency">IV Latency reduction %</option>
-</select>
-<div id="paperChart" style="display:flex;align-items:flex-end;gap:28px;height:180px;padding:24px 18px 0"></div>
-<div id="paperLabels" style="display:flex;gap:28px;padding:8px 18px 0"></div>
-</div>
-</div>
-
-<div class="card section" id="setupSection">
-<h3>Your deployed links</h3>
-<p class="small" style="margin-bottom:18px">Leave blank to rehearse in demo mode. Open this dashboard from your laptop or from the AWS link: browsers block checks to http:// links from https:// pages.</p>
-<label class="small">AWS S3 website URL</label><input id="awsUrl" class="input" type="url">
-<label class="small">Azure Static Web App URL</label><input id="azureUrl" class="input" type="url">
-<label class="small">GCP bucket URL</label><input id="gcpUrl" class="input" type="url">
-<label class="small">Firebase Realtime Database URL (same as FB in bookstore.html)</label><input id="fbUrl" class="input" type="url" value="https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app">
-<button class="whiteBtn" onclick="saveAndCheckLinks()">Save and start checking</button>
-<p class="small" id="checkResult" style="margin-top:14px;line-height:1.8"></p>
-</div>
-
-</div>
-<script>
-setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})},1000);
-let TASK_TO_CLOUD={browse:'AWS',checkout:'AWS',login:'AZURE',cart:'AZURE',live:'GCP',rating:'GCP',reco:'GCP'};
-let TASK_COST={browse:'₹0.001',checkout:'₹0.001',login:'₹0.000',cart:'₹0.000',live:'₹0.000',rating:'₹0.000',reco:'₹0.000'};
-let P={browse:{AWS:0.001,AZURE:0.004,GCP:0.003},login:{AWS:0.02,AZURE:0,GCP:0.01},cart:{AWS:0.02,AZURE:0,GCP:0.01},rating:{AWS:0.015,AZURE:0.01,GCP:0},live:{AWS:0.015,AZURE:0.01,GCP:0},reco:{AWS:0.02,AZURE:0.015,GCP:0},checkout:{AWS:0.001,AZURE:0.004,GCP:0.003}};
-let LABEL={AWS:'AWS',AZURE:'Azure',GCP:'GCP'};
-let downClouds=new Set(),mode='real',autoDemo=false,demoTimer=null,trafficView='real';
-let activity=[{time:'21:39:12',task:'live',server:'GCP',cost:'₹0.000',type:'Real'},{time:'21:39:21',task:'browse',server:'GCP',cost:'₹0.001',type:'Real'},{time:'21:39:21',task:'live',server:'GCP',cost:'₹0.000',type:'Real'}];
-let realCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};
-let demoCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};
-let myCurrentServer=null,myCurrentTask=null,hasActivity=false,lastVisitorTime=0,healthTimer=null,isExpired=false;
-
-function setActiveMenu(id){document.querySelectorAll('#sideMenu a[data-target]').forEach(a=>a.classList.toggle('active',a.dataset.target===id))}
-function goTo(e,id,el){e.preventDefault();setActiveMenu(id);if(id==='topSection'){window.scrollTo({top:0,behavior:'smooth'});return}let t=document.getElementById(id);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}
-let spySections=['topSection','topologyCard','liveTrafficCard','failoverSection','costAnalysisSection','setupSection'];
-function updateScrollSpy(){
-  let current='topSection',scrollPos=window.scrollY+180;
-  spySections.forEach(id=>{let el=document.getElementById(id);if(!el)return;let top=id==='topSection'?0:el.getBoundingClientRect().top+window.scrollY;if(scrollPos>=top)current=id});
-  if(window.innerHeight+window.scrollY>=document.body.offsetHeight-60)current='setupSection';
-  setActiveMenu(current);
-}
-window.addEventListener('scroll',updateScrollSpy,{passive:true});
-window.addEventListener('resize',updateScrollSpy);
-
-function totalOf(o,c){return Object.values(o[c]).reduce((a,b)=>a+b,0)}
-function displayTotal(c){return mode==='demo'?totalOf(realCounts,c)+totalOf(demoCounts,c):totalOf(realCounts,c)}
-function displayAll(){return displayTotal('AWS')+displayTotal('AZURE')+displayTotal('GCP')}
-function breakdownText(c){let p=[];for(let k in realCounts[c])if(realCounts[c][k]>0)p.push(k+' task: '+realCounts[c][k]);if(mode==='demo')for(let k in demoCounts[c])if(demoCounts[c][k]>0)p.push(k+' task: '+demoCounts[c][k]+' DEMO');return p.length?p.join(' · '):'No requests yet'}
-function cheapestHealthy(task){let h=['AWS','AZURE','GCP'].filter(c=>!downClouds.has(c));if(!h.length)return '-';h.sort((a,b)=>P[task][a]-P[task][b]);return h[0]}
-
-function updateTopology(){
-  let rows='';for(let task in P){let s=cheapestHealthy(task);rows+=`<tr><td>${task}</td><td>₹${P[task].AWS}</td><td>₹${P[task].AZURE}</td><td>₹${P[task].GCP}</td><td><b style="color:#fff">${LABEL[s]||s}</b></td></tr>`}
-  document.getElementById('routingTable').innerHTML=rows;
-  let set=(id,v)=>{let e=document.getElementById(id);if(e)e.innerText=v};
-  set('specAwsReq',downClouds.has('AWS')?0:displayTotal('AWS'));set('specAzureReq',downClouds.has('AZURE')?0:displayTotal('AZURE'));set('specGcpReq',downClouds.has('GCP')?0:displayTotal('GCP'));
-  set('specAwsMs',downClouds.has('AWS')?'DOWN':'28 ms');set('specAzureMs',downClouds.has('AZURE')?'DOWN':'18 ms');set('specGcpMs',downClouds.has('GCP')?'DOWN':'18 ms');
-}
-function updateFailoverSection(){
-  let pill=document.getElementById('failoverPill'),log=document.getElementById('failoverSectionLog');
-  if(downClouds.size===0){pill.innerText='All systems operational';pill.style.borderColor='#16a34a';pill.style.color='#4ade80';pill.style.background='rgba(22,163,74,.12)';log.innerText=''}
-  else{let d=[...downClouds].map(c=>LABEL[c]).join(' + ');pill.innerText=d+' outage simulated';pill.style.borderColor='#dc2626';pill.style.color='#f87171';pill.style.background='rgba(220,38,38,.12)';log.innerText=d+' removed from routing. Next cheapest healthy cloud takes the task.'}
-  ['AWS','AZURE','GCP'].forEach(c=>{let b=document.getElementById('btnOutage'+c);if(b)b.innerText=downClouds.has(c)?'Restore '+LABEL[c]:'Simulate '+LABEL[c]+' outage'});
-  let top=document.getElementById('modePill');if(top&&mode==='real')top.innerText=downClouds.size===0?'All systems operational':[...downClouds].map(c=>LABEL[c]).join(' + ')+' outage simulated';
-}
-function updateCostAnalysis(){
-  let single=+document.getElementById('costSingle').value||0,multi=(+document.getElementById('costAws').value||0)+(+document.getElementById('costAzure').value||0)+(+document.getElementById('costGcp').value||0);
-  let saving=single?Math.round((single-multi)/single*100):0;
-  document.getElementById('costSummary').innerText='Multi-cloud total: ₹'+multi+' · Single cloud: ₹'+single+' · Save '+saving+'% per month (₹'+(single-multi)+')';
-  let boxes=document.querySelectorAll('#costCard .costBox b');if(boxes[0])boxes[0].innerText='₹'+single;if(boxes[1])boxes[1].innerText='₹'+multi;
-  let sb=document.querySelector('#costCard .save');if(sb)sb.innerText='Save '+saving+'% per month';
-}
-function expireIfOffline(){
-  if(!lastVisitorTime||isExpired)return;
-  if(Date.now()-lastVisitorTime<10000)return;
-  isExpired=true;hasActivity=false;
-  realCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};
-  if(mode!=='demo'||!autoDemo)demoCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};
-  renderAll();
-}
-function updateScaleToZero(){
-  expireIfOffline();
-  let secondsSince=lastVisitorTime?Math.floor((Date.now()-lastVisitorTime)/1000):999;
-  let isOnline=lastVisitorTime>0&&secondsSince<10&&!isExpired;
-  let visitors=isOnline?(mode==='demo'?Math.max(1,displayAll()):1):0;
-  let instances=visitors>0?Math.ceil(visitors/10):0;
-  document.getElementById('scaleVisitors').innerText=visitors;
-  document.getElementById('scaleCompute').innerText=instances===0?'Sleeping (scaled to zero), ₹0':instances+' instance'+(instances>1?'s':'')+' running, ₹'+(instances*1.1).toFixed(1)+' per hour';
-  let timer=document.getElementById('scaleTimer');
-  if(timer){
-    if(isOnline)timer.innerText='Client online. Dashboard + server will become zero in '+(10-secondsSince)+' seconds if offline.';
-    else if(lastVisitorTime>0)timer.innerText='Client offline. Dashboard count 0. Server scaled to zero.';
-    else timer.innerText='No client yet. Server is sleeping.';
-  }
-  document.getElementById('activeUsers').innerText=visitors;
-}
-setInterval(updateScaleToZero,1000);
-
-let PAPER_DATA={cost:{values:[18,12,15,10],labels:['AWS','Azure','GCP','Multi']},response:{values:[22,16,19,28],labels:['AWS','Azure','GCP','Multi']},availability:{values:[99,98,99,100],labels:['AWS','Azure','GCP','Multi']},latency:{values:[14,11,17,24],labels:['AWS','Azure','GCP','Multi']}};
-function updatePaperChart(){
-  let d=PAPER_DATA[document.getElementById('paperDataSelect').value],max=Math.max(...d.values),colors=['#f59e0b','#3b82f6','#22c55e','#a855f7'];
-  document.getElementById('paperChart').innerHTML=d.values.map((v,i)=>`<div style="flex:1;text-align:center"><div style="font-size:13px;margin-bottom:6px">${v}</div><div style="height:${Math.max(12,v/max*130)}px;background:${colors[i]};border-radius:6px 6px 0 0"></div></div>`).join('');
-  document.getElementById('paperLabels').innerHTML=d.labels.map(l=>`<div style="flex:1;text-align:center" class="small">${l}</div>`).join('');
-}
-function renderAll(){
-  let map={AWS:['awsCount','awsBreakdown','awsDemoTag','cardAWS','awsBadge','awsMs','28 ms'],AZURE:['azureCount','azureBreakdown','azureDemoTag','cardAzure','azureBadge','azureMs','19 ms'],GCP:['gcpCount','gcpBreakdown','gcpDemoTag','cardGCP','gcpBadge','gcpMs','25 ms']};
-  for(let cloud in map){let[countId,breakId,tagId,cardId,badgeId,msId,ms]=map[cloud];let down=downClouds.has(cloud);
-    document.getElementById(countId).innerText=down?0:displayTotal(cloud);
-    document.getElementById(breakId).innerText=down?'Server DOWN - 0 requests':breakdownText(cloud);
-    document.getElementById(tagId).style.display=(mode==='demo'&&totalOf(demoCounts,cloud)>0)?'inline-block':'none';
-    document.getElementById(cardId).classList.toggle('down',down);
-    let badge=document.getElementById(badgeId);badge.className=down?'offline':'online';badge.innerText=down?'Offline':'Online';
-    document.getElementById(msId).innerText=down?'DOWN':ms;}
-  let a=downClouds.has('AWS')?0:displayTotal('AWS'),z=downClouds.has('AZURE')?0:displayTotal('AZURE'),g=downClouds.has('GCP')?0:displayTotal('GCP'),healthy=a+z+g;
-  let aPct=healthy?Math.round(a/healthy*100):0,zPct=healthy?Math.round(z/healthy*100):0,gPct=healthy?100-aPct-zPct:0;
-  if(downClouds.has('AWS'))aPct=0;if(downClouds.has('AZURE'))zPct=0;if(downClouds.has('GCP'))gPct=0;
-  awsPct.innerText=aPct+'%';azurePct.innerText=zPct+'%';gcpPct.innerText=gPct+'%';
-  legendAWS.classList.toggle('down',downClouds.has('AWS'));legendAzure.classList.toggle('down',downClouds.has('AZURE'));legendGCP.classList.toggle('down',downClouds.has('GCP'));
-  let pie=document.getElementById('pieChart');
-  if(!healthy)pie.style.background='#1e2a4a';
-  else if(downClouds.size===0)pie.style.background=`conic-gradient(#f59e0b 0 ${aPct}%,#3b82f6 ${aPct}% ${aPct+zPct}%,#22c55e ${aPct+zPct}% 100%)`;
-  else if(downClouds.has('AWS')&&downClouds.size===1)pie.style.background=`conic-gradient(#3b82f6 0 ${zPct}%,#22c55e ${zPct}% 100%)`;
-  else if(downClouds.has('AZURE')&&downClouds.size===1)pie.style.background=`conic-gradient(#f59e0b 0 ${aPct}%,#22c55e ${aPct}% 100%)`;
-  else if(downClouds.has('GCP')&&downClouds.size===1)pie.style.background=`conic-gradient(#f59e0b 0 ${aPct}%,#3b82f6 ${aPct}% 100%)`;
-  else pie.style.background=!downClouds.has('AWS')?'#f59e0b':!downClouds.has('AZURE')?'#3b82f6':'#22c55e';
-  pieNote.innerText=isExpired?'Client offline. Scaled to zero. No live requests.':(!hasActivity&&mode==='real'?'No store activity yet. Use the Book Store or generate demo requests.':'Total: '+displayAll()+' request(s) · '+(mode==='demo'?'DEMO MODE - Real + Fake':'REAL MODE - Book Store activity only'));
-  metricAws.innerText=downClouds.has('AWS')?0:displayTotal('AWS');metricAzure.innerText=downClouds.has('AZURE')?0:displayTotal('AZURE');metricGcp.innerText=downClouds.has('GCP')?0:displayTotal('GCP');
-  modeText.innerText=mode.toUpperCase();
-  previewTask.innerText=isExpired?'Client offline - scaled to zero':(myCurrentTask?myCurrentTask+' → '+myCurrentServer:'No store activity yet');
-  let filtered=[...activity].reverse().filter(x=>trafficView==='real'?(x.type==='Manual'||x.type==='Real'):trafficView==='demo'?x.type==='Demo':true);
-  let h=filtered.slice(0,60).map(x=>`<tr><td>${x.time}</td><td>${x.task}</td><td>${LABEL[x.server]||x.server}</td><td>${x.type}</td></tr>`).join('');
-  document.getElementById('activityLog').innerHTML=h;trafficEmpty.style.display=h?'none':'block';
-  updateTopology();updateFailoverSection();updateCostAnalysis();
-  let visitors=(!isExpired&&lastVisitorTime&&Date.now()-lastVisitorTime<10000)?(mode==='demo'?Math.max(1,displayAll()):1):0;
-  document.getElementById('activeUsers').innerText=visitors;
-  document.getElementById('scaleVisitors').innerText=visitors;
-}
-function manualAction(task){
-  let server=cheapestHealthy(task);if(server==='-'){alert('All clouds DOWN');return}
-  lastVisitorTime=Date.now();isExpired=false;
-  realCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};
-  if(!(task in realCounts[server]))realCounts[server][task]=0;realCounts[server][task]=1;
-  myCurrentServer=server;myCurrentTask=task;hasActivity=true;
-  localStorage.setItem('myCurrentServer',server);localStorage.setItem('myCurrentTask',task);
-  activity.push({time:new Date().toLocaleTimeString('en-GB'),task,server,cost:TASK_COST[task],type:'Manual'});
-  renderAll();updateScaleToZero();
-}
-function syncFromStorage(){
-  if(isExpired)return;
-  let s=localStorage.getItem('myCurrentServer'),t=localStorage.getItem('myCurrentTask');
-  if(s&&t&&(s!==myCurrentServer||t!==myCurrentTask)&&TASK_TO_CLOUD[t])manualAction(t);
-}
-window.addEventListener('storage',syncFromStorage);setInterval(syncFromStorage,1000);
-function addFakeOne(){
-  let tasks=['browse','browse','live','cart','login','rating','checkout','live'],t=tasks[Math.floor(Math.random()*tasks.length)],server=cheapestHealthy(t);if(server==='-')return;
-  lastVisitorTime=Date.now();isExpired=false;
-  activity.push({time:new Date().toLocaleTimeString('en-GB'),task:t,server,cost:TASK_COST[t],type:'Demo'});
-  demoCounts[server][t]=(demoCounts[server][t]||0)+1;hasActivity=true;
-  if(totalOf(demoCounts,'AWS')+totalOf(demoCounts,'AZURE')+totalOf(demoCounts,'GCP')>18){let keys=[];for(let c in demoCounts)for(let k in demoCounts[c])if(demoCounts[c][k]>0)keys.push([c,k]);let r=keys[Math.floor(Math.random()*keys.length)];demoCounts[r[0]][r[1]]--}
-  renderAll();updateScaleToZero();
-}
-function generateFakeBatch(){if(mode!=='demo'){trafficView='demo';document.getElementById('trafficView').value='demo';setMode('demo')}for(let i=0;i<10;i++)addFakeOne()}
-function startDemoTimer(){clearInterval(demoTimer);demoTimer=setInterval(()=>{if(mode==='demo'&&autoDemo)addFakeOne()},2500)}
-function toggleAutoDemo(){autoDemo=!autoDemo;document.getElementById('autoBtn').innerText=autoDemo?'Pause auto demo':'Resume auto demo';if(autoDemo){if(mode!=='demo')setMode('demo');startDemoTimer()}else clearInterval(demoTimer)}
-function changeTrafficView(v){trafficView=v;if(v==='demo')setMode('demo');if(v==='real')setMode('real');renderAll()}
-function exportCSV(){let rows=[['Time','Task','Served by','Type','Cost']];[...activity].reverse().forEach(x=>rows.push([x.time,x.task,LABEL[x.server]||x.server,x.type,x.cost]));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='live-traffic.csv';a.click()}
-function setMode(m){
-  mode=m;btnReal.style.outline=m==='real'?'2px solid #fff':'none';btnDemo.style.outline=m==='demo'?'2px solid #fff':'none';
-  let pill=document.getElementById('modePill');pill.innerText=m==='real'?'All systems operational':'DEMO MODE - Real + Fake';pill.className=m==='real'?'pill':'pill demo';
-  modeExplain.innerText=m==='real'?'REAL MODE: Counts change only from Book Store activity. No fake.':'DEMO MODE: Total = Real + Fake demo. Fake rows labelled Demo.';
-  let tv=document.getElementById('trafficView');if(tv&&trafficView!=='all'){tv.value=m;trafficView=m}
-  if(m==='demo'){autoDemo=true;document.getElementById('autoBtn').innerText='Pause auto demo';startDemoTimer()}else clearInterval(demoTimer);
-  renderAll();
-}
-function failCloud(cloud){
-  if(downClouds.has(cloud)){alert(cloud+' already DOWN');return}
-  if(downClouds.size>=2){alert('Cannot fail 3rd cloud');return}
-  downClouds.add(cloud);let healthy=['AWS','AZURE','GCP'].filter(c=>!downClouds.has(c));
-  if(myCurrentServer===cloud&&!isExpired){let ns=cheapestHealthy(myCurrentTask);realCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};realCounts[ns][myCurrentTask]=1;myCurrentServer=ns;localStorage.setItem('myCurrentServer',ns)}
-  if(mode==='demo'){let moved={...demoCounts[cloud]};for(let k in demoCounts[cloud])demoCounts[cloud][k]=0;let i=0;for(let task in moved)for(let n=0;n<moved[task];n++){let tgt=healthy[i++%healthy.length];demoCounts[tgt][task]=(demoCounts[tgt][task]||0)+1}}
-  failoverLog.innerText=cloud+' DOWN - Removed from pie - Traffic moved to '+healthy.join(' + ');renderAll();
-}
-function toggleOutage(cloud){if(downClouds.has(cloud)){downClouds.delete(cloud);failoverLog.innerText=downClouds.size?[...downClouds].join(' + ')+' DOWN':'System healthy - All 3 in pie';renderAll();return}failCloud(cloud)}
-function restoreAll(){downClouds.clear();failoverLog.innerText='System healthy - All 3 in pie';renderAll()}
-function clearLog(){activity=[];demoCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};renderAll()}
-function resetCounts(){downClouds.clear();activity=[];hasActivity=false;myCurrentServer=null;myCurrentTask=null;lastVisitorTime=0;isExpired=false;realCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};demoCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};localStorage.removeItem('myCurrentServer');localStorage.removeItem('myCurrentTask');localStorage.removeItem('lastFirebaseKey');trafficView='real';document.getElementById('trafficView').value='real';setMode('real');updateScaleToZero()}
-
-function loadSavedLinks(){
-  ['awsUrl','azureUrl','gcpUrl'].forEach(id=>document.getElementById(id).value=localStorage.getItem(id)||'');
-  document.getElementById('fbUrl').value=localStorage.getItem('fbUrl')||'https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app';
-}
-async function checkOneLink(name,url){
-  if(!url)return name+': demo mode (blank)';
-  if(location.protocol==='https:'&&url.startsWith('http://'))return name+': blocked - browser blocks http:// check from https:// page. Open dashboard from laptop or AWS link.';
-  let s=Date.now();try{await fetch(url,{mode:'no-cors',cache:'no-store'});return name+': Online · '+(Date.now()-s)+' ms · '+url}catch(e){return name+': Check failed / offline · '+url}
-}
-async function runHealthChecks(){
-  let aws=awsUrl.value.trim(),azure=azureUrl.value.trim(),gcp=gcpUrl.value.trim(),fb=fbUrl.value.trim();
-  if(!aws&&!azure&&!gcp&&!fb){checkResult.innerHTML='Demo mode: All links blank.';return}
-  checkResult.innerText='Checking every 5 seconds...';
-  let lines=await Promise.all([checkOneLink('AWS',aws),checkOneLink('Azure',azure),checkOneLink('GCP',gcp),checkOneLink('Firebase',fb)]);
-  checkResult.innerHTML=lines.join('<br>');
-}
-function saveAndCheckLinks(){
-  ['awsUrl','azureUrl','gcpUrl','fbUrl'].forEach(id=>localStorage.setItem(id,document.getElementById(id).value.trim()));
-  runHealthChecks();clearInterval(healthTimer);healthTimer=setInterval(runHealthChecks,5000);
-  alert('Saved. Health checking started - every 5 seconds.');
-}
-
-/* FIREBASE LIVE - FIXED */
-let FB="https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app";
-let lastFirebaseKey='';
-let firstFirebaseLoad=true;
-
-async function pollFirebase(){
-  try{
-    let res=await fetch(FB+"/events.json",{cache:'no-store'});
-    let data=await res.json();
-    let status=document.getElementById('firebaseStatus');
-    if(!data){if(status)status.innerText='Firebase live: connected, waiting for Book Store visitor...';return}
-    if(data.error){if(status)status.innerText='Firebase error: '+data.error;return}
-    let keys=Object.keys(data).sort((a,b)=>(data[a].ts||0)-(data[b].ts||0));
-    let latestKey=keys[keys.length-1];
-    let latest=data[latestKey];
-    if(!latest||!latest.task)return;
-    if(status)status.innerText='Firebase live: connected · Last event '+latest.task+' → '+latest.server+' · '+latest.time;
-    if(firstFirebaseLoad){
-      firstFirebaseLoad=false;
-      lastFirebaseKey=latestKey;
-      if(Date.now()-latest.ts<10000)showFirebaseEvent(latest);
-      return;
-    }
-    if(latestKey===lastFirebaseKey)return;
-    lastFirebaseKey=latestKey;
-    showFirebaseEvent(latest);
-  }catch(e){
-    let status=document.getElementById('firebaseStatus');
-    if(status)status.innerText='Firebase error: check rules / internet';
-    console.log('Firebase poll error',e);
-  }
-}
-function showFirebaseEvent(ev){
-  let task=ev.task;
-  let server=cheapestHealthy(task);
-  if(server==='-')return;
-  lastVisitorTime=Date.now();isExpired=false;hasActivity=true;
-  myCurrentTask=task;myCurrentServer=server;
-  realCounts={AWS:{browse:0,checkout:0},AZURE:{login:0,cart:0},GCP:{live:0,rating:0}};
-  if(!(task in realCounts[server]))realCounts[server][task]=0;
-  realCounts[server][task]=1;
-  activity.push({time:ev.time||new Date().toLocaleTimeString('en-GB'),task:task,server:server,cost:TASK_COST[task]||'₹0.000',type:'Real'});
-  renderAll();updateScaleToZero();
-}
-setInterval(pollFirebase,2000);
-
-loadSavedLinks();updatePaperChart();renderAll();updateScrollSpy();updateScaleToZero();pollFirebase();
-</script>
-</body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Multi-Cloud Dashboard</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: Inter, system-ui, Arial, sans-serif;
+        background: #070d1d;
+        color: #e5e7eb;
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 210px;
+        background: #0a1128;
+        border-right: 1px solid #1e293b;
+        padding: 22px 14px;
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .logo {
+        text-align: center;
+        margin-bottom: 26px;
+      }
+      .logoBox {
+        background: #0b1530;
+        border: 1px solid #1e2a4a;
+        border-radius: 16px;
+        padding: 18px 10px 14px;
+        margin-bottom: 14px;
+      }
+      .logoSvg {
+        width: 118px;
+        height: 78px;
+        display: block;
+        margin: 0 auto;
+      }
+      .logo h2 {
+        font-size: 20px;
+        color: #fff;
+        line-height: 1.25;
+      }
+      .menu a {
+        display: block;
+        padding: 11px 12px;
+        border-radius: 8px;
+        color: #cbd5e1;
+        text-decoration: none;
+        font-size: 14px;
+        margin-bottom: 4px;
+      }
+      .menu a.active {
+        background: #2563eb;
+        color: #fff;
+      }
+      .menu a:hover {
+        background: #162447;
+        color: #fff;
+      }
+      .user {
+        margin-top: auto;
+        font-size: 13px;
+      }
+      .user span {
+        color: #94a3b8;
+      }
+      .main {
+        margin-left: 210px;
+        flex: 1;
+        padding: 18px 20px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      .topbar i {
+        color: #cbd5e1;
+        font-size: 14px;
+      }
+      .pill {
+        border: 1px solid #16a34a;
+        color: #4ade80;
+        background: rgba(22, 163, 74, 0.12);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+      }
+      .pill.demo {
+        border-color: #7c3aed;
+        color: #c4b5fd;
+        background: rgba(124, 58, 237, 0.15);
+      }
+      .clock {
+        font-size: 13px;
+        color: #cbd5e1;
+        margin-left: 10px;
+      }
+      .clouds {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+      .cloud {
+        background: #0b1530;
+        border-radius: 14px;
+        padding: 16px 18px;
+        min-height: 215px;
+      }
+      .cloud.aws {
+        border: 1.5px solid #f59e0b;
+      }
+      .cloud.azure {
+        border: 1.5px solid #2563eb;
+      }
+      .cloud.gcp {
+        border: 1.5px solid #16a34a;
+      }
+      .cloud.down {
+        opacity: 0.45;
+        filter: grayscale(1);
+        border-style: dashed;
+      }
+      .cloud h2 {
+        font-size: 26px;
+      }
+      .aws h2 {
+        color: #ff9f1a;
+      }
+      .azure h2 {
+        color: #3b82f6;
+      }
+      .gcp h2 {
+        color: #22c55e;
+      }
+      .cloud h4 {
+        color: #fff;
+        font-size: 14px;
+        margin: 8px 0;
+      }
+      .online {
+        display: inline-block;
+        background: rgba(22, 163, 74, 0.25);
+        color: #4ade80;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 20px;
+      }
+      .offline {
+        display: inline-block;
+        background: rgba(220, 38, 38, 0.25);
+        color: #f87171;
+        font-size: 12px;
+        padding: 3px 10px;
+        border-radius: 20px;
+      }
+      .meta {
+        font-size: 13px;
+        margin: 12px 0;
+      }
+      .reqbox {
+        background: #050b1d;
+        border-radius: 10px;
+        padding: 12px 14px;
+        min-height: 92px;
+      }
+      .reqbox label {
+        font-size: 11px;
+        color: #94a3b8;
+      }
+      .big {
+        font-size: 30px;
+        font-weight: 800;
+        color: #fff;
+        margin: 4px 0;
+      }
+      .small {
+        font-size: 13px;
+        color: #94a3b8;
+      }
+      .demoTag {
+        font-size: 10px;
+        background: #7c3aed;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 20px;
+        display: none;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .card {
+        background: #0b1530;
+        border: 1px solid #1e2a4a;
+        border-radius: 14px;
+        padding: 18px;
+        min-height: 270px;
+      }
+      .card h3 {
+        color: #fff;
+        font-size: 17px;
+        margin-bottom: 16px;
+      }
+      .pieWrap {
+        display: flex;
+        gap: 22px;
+        align-items: center;
+      }
+      .pie {
+        width: 132px;
+        height: 132px;
+        border-radius: 50%;
+        background: #1e2a4a;
+        flex-shrink: 0;
+      }
+      .legend div {
+        font-size: 14px;
+        margin: 10px 0;
+      }
+      .legend .down {
+        opacity: 0.35;
+        text-decoration: line-through;
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 8px;
+      }
+      .note {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-top: 18px;
+        line-height: 1.5;
+      }
+      .costWrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      .costBox {
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 16px 20px;
+        text-align: center;
+        min-width: 118px;
+      }
+      .costBox.multi {
+        border-color: #16a34a;
+        background: rgba(22, 163, 74, 0.12);
+        color: #4ade80;
+      }
+      .costBox b {
+        font-size: 28px;
+        color: #fff;
+      }
+      .costBox.multi b {
+        color: #22c55e;
+      }
+      .save {
+        margin-top: 22px;
+        border: 1px solid #16a34a;
+        background: rgba(22, 163, 74, 0.12);
+        color: #4ade80;
+        text-align: center;
+        padding: 11px;
+        border-radius: 8px;
+      }
+      .failBtn {
+        width: 100%;
+        border: none;
+        background: #e51d2e;
+        color: #fff;
+        padding: 14px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+      .failBtn.azureBtn {
+        background: #2563eb;
+      }
+      .failBtn.gcpBtn {
+        background: #16a34a;
+      }
+      .restoreBtn {
+        width: 100%;
+        border: 1px solid #334155;
+        background: transparent;
+        color: #e5e7eb;
+        padding: 11px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+      .bottom {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .store {
+        background: #fff;
+        color: #111;
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .books {
+        display: flex;
+        gap: 10px;
+      }
+      .book {
+        flex: 1;
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 8px;
+        text-align: center;
+        font-size: 13px;
+      }
+      .book img {
+        width: 100%;
+        height: 105px;
+        object-fit: cover;
+        border-radius: 6px;
+      }
+      .book button {
+        background: #4c1d95;
+        color: #fff;
+        border: none;
+        padding: 7px 10px;
+        border-radius: 6px;
+        width: 100%;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .modeRow {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .modeRow button {
+        border: none;
+        padding: 8px 12px;
+        border-radius: 20px;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .whiteBtn {
+        background: #e5e7eb;
+        color: #111;
+        border: none;
+        padding: 11px 16px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .input {
+        width: 100%;
+        margin: 6px 0 16px;
+        padding: 13px;
+        border-radius: 8px;
+        background: #050b1d;
+        color: #fff;
+        border: 1px solid #1e2a4a;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th,
+      td {
+        padding: 8px;
+        text-align: left;
+        border-bottom: 1px solid #1e293b;
+      }
+      th {
+        color: #94a3b8;
+      }
+      .section {
+        margin-top: 16px;
+        min-height: auto;
+        scroll-margin-top: 20px;
+      }
+      @media (max-width: 1000px) {
+        .sidebar {
+          display: none;
+        }
+        .main {
+          margin-left: 0;
+        }
+        .clouds,
+        .grid,
+        .bottom,
+        .costGrid {
+          grid-template-columns: 1fr !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar">
+      <div class="logo">
+        <div class="logoBox">
+          <svg
+            class="logoSvg"
+            viewBox="0 0 160 100"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="cloudGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="55%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#1d4ed8" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#cloudGrad)"
+              d="M46 82a24 24 0 0 1-3-47.8A34 34 0 0 1 108 22a27 27 0 0 1 24 27 22 22 0 0 1-10 33H46z"
+            />
+            <circle cx="58" cy="62" r="5" fill="#f59e0b" />
+            <circle cx="82" cy="52" r="5" fill="#ffffff" />
+            <circle cx="104" cy="62" r="5" fill="#22c55e" />
+            <path
+              d="M58 62 L82 52 L104 62"
+              stroke="#dbeafe"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+        <h2>Multi-Cloud<br />Dashboard</h2>
+      </div>
+      <div class="menu" id="sideMenu">
+        <a
+          href="#"
+          class="active"
+          data-target="topSection"
+          onclick="goTo(event, 'topSection', this)"
+          >Dashboard</a
+        >
+        <a
+          href="#"
+          data-target="topologyCard"
+          onclick="goTo(event, 'topologyCard', this)"
+          >Cloud Topology</a
+        >
+        <a
+          href="#"
+          data-target="liveTrafficCard"
+          onclick="goTo(event, 'liveTrafficCard', this)"
+          >Live Traffic</a
+        >
+        <a
+          href="#"
+          data-target="failoverSection"
+          onclick="goTo(event, 'failoverSection', this)"
+          >Failover</a
+        >
+        <a
+          href="#"
+          data-target="costAnalysisSection"
+          onclick="goTo(event, 'costAnalysisSection', this)"
+          >Cost Analysis</a
+        >
+        <a
+          href="#"
+          data-target="setupSection"
+          onclick="goTo(event, 'setupSection', this)"
+          >Setup</a
+        >
+        <a href="index.html">Platform Home</a
+        ><a href="analyzer.html">Website Analyzer</a
+        ><a href="deploy.html">Deploy Center</a>
+      </div>
+      <div class="user"><b>Iliyas Ahamed</b><br /><span>Admin</span></div>
+    </div>
+    <div class="main" id="topSection">
+      <div class="topbar">
+        <i>Smart. Reliable. Cost-Effective.</i>
+        <div>
+          <span class="pill" id="modePill">All systems operational</span
+          ><span class="clock" id="clock"></span>
+        </div>
+      </div>
+      <div class="clouds">
+        <div class="cloud aws" id="cardAWS">
+          <h2>AWS</h2>
+          <h4>AWS Mumbai</h4>
+          <span class="online" id="awsBadge">Online</span>
+          <div class="meta">
+            ⚡ <span id="awsMs">28 ms</span> · 100.0% uptime · demo
+          </div>
+          <div class="reqbox">
+            <label>REQUESTS SERVED (LAST 60 S)</label>
+            <div class="big">
+              <span id="awsCount">0</span>
+              <span class="demoTag" id="awsDemoTag">DEMO</span>
+            </div>
+            <div class="small" id="awsBreakdown">No requests yet</div>
+          </div>
+        </div>
+        <div class="cloud azure" id="cardAzure">
+          <h2>Azure</h2>
+          <h4>Azure Central India</h4>
+          <span class="online" id="azureBadge">Online</span>
+          <div class="meta">
+            ⚡ <span id="azureMs">19 ms</span> · 100.0% uptime · demo
+          </div>
+          <div class="reqbox">
+            <label>REQUESTS SERVED (LAST 60 S)</label>
+            <div class="big">
+              <span id="azureCount">0</span>
+              <span class="demoTag" id="azureDemoTag">DEMO</span>
+            </div>
+            <div class="small" id="azureBreakdown">No requests yet</div>
+          </div>
+        </div>
+        <div class="cloud gcp" id="cardGCP">
+          <h2>GCP</h2>
+          <h4>GCP Asia South</h4>
+          <span class="online" id="gcpBadge">Online</span>
+          <div class="meta">
+            ⚡ <span id="gcpMs">25 ms</span> · 100.0% uptime · demo
+          </div>
+          <div class="reqbox">
+            <label>REQUESTS SERVED (LAST 60 S)</label>
+            <div class="big">
+              <span id="gcpCount">0</span>
+              <span class="demoTag" id="gcpDemoTag">DEMO</span>
+            </div>
+            <div class="small" id="gcpBreakdown">No requests yet</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="card" id="trafficCard">
+          <h3>Traffic distribution</h3>
+          <div class="pieWrap">
+            <div class="pie" id="pieChart"></div>
+            <div class="legend">
+              <div id="legendAWS">
+                <span class="dot" style="background: #f59e0b"></span>AWS
+                <b id="awsPct">0%</b>
+              </div>
+              <div id="legendAzure">
+                <span class="dot" style="background: #3b82f6"></span>Azure
+                <b id="azurePct">0%</b>
+              </div>
+              <div id="legendGCP">
+                <span class="dot" style="background: #22c55e"></span>GCP
+                <b id="gcpPct">0%</b>
+              </div>
+            </div>
+          </div>
+          <p class="note" id="pieNote">
+            No store activity yet. Use the Book Store or generate demo requests.
+          </p>
+          <div class="modeRow">
+            <button
+              id="btnReal"
+              style="background: #16a34a; outline: 2px solid #fff"
+              onclick="setMode('real')"
+            >
+              REAL MODE</button
+            ><button
+              id="btnDemo"
+              style="background: #7c3aed"
+              onclick="setMode('demo')"
+            >
+              DEMO MODE</button
+            ><button style="background: #1e293b" onclick="resetCounts()">
+              Reset
+            </button>
+          </div>
+        </div>
+        <div class="card" id="costCard">
+          <h3>Cost comparison</h3>
+          <div class="costWrap">
+            <div class="costBox">
+              <p>Single cloud</p>
+              <b>₹800</b>
+            </div>
+            <span>vs</span>
+            <div class="costBox multi">
+              <p>Multi-cloud</p>
+              <b>₹0</b>
+            </div>
+          </div>
+          <div class="save">Save 100% per month</div>
+        </div>
+        <div class="card" id="failoverCard">
+          <h3>Failover control</h3>
+          <p class="small">
+            Simulate a cloud outage and watch the traffic move.
+          </p>
+          <button class="failBtn" onclick="failCloud('AWS')">
+            Initiate failover - AWS</button
+          ><button class="failBtn azureBtn" onclick="failCloud('AZURE')">
+            Initiate failover - Azure</button
+          ><button class="failBtn gcpBtn" onclick="failCloud('GCP')">
+            Initiate failover - GCP</button
+          ><button class="restoreBtn" onclick="restoreAll()">
+            Restore all clouds
+          </button>
+          <p
+            class="small"
+            id="failoverLog"
+            style="margin-top: 10px; color: #4ade80"
+          >
+            System healthy - All 3 in pie
+          </p>
+        </div>
+      </div>
+      <div class="bottom">
+        <div class="card" style="min-height: auto">
+          <h3>Live website preview: Book Store</h3>
+          <div class="store">
+            <div class="books">
+              <div class="book">
+                <img
+                  src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400"
+                />
+                <h4>Atomic Habits</h4>
+                <p>₹499</p>
+                <button onclick="manualAction('browse')">Browse</button>
+              </div>
+              <div class="book">
+                <img
+                  src="https://images.unsplash.com/photo-1532012197267-da84d127e765?w=400"
+                />
+                <h4>The Alchemist</h4>
+                <p>₹399</p>
+                <button onclick="manualAction('cart')">Add to Cart</button>
+              </div>
+              <div class="book">
+                <img
+                  src="https://images.unsplash.com/photo-1541963463532-d68292c34b19?w=400"
+                />
+                <h4>Ikigai</h4>
+                <p>₹449</p>
+                <button onclick="manualAction('rating')">Rate Book</button>
+              </div>
+            </div>
+            <p
+              class="small"
+              style="color: #475569; text-align: center; margin-top: 10px"
+            >
+              Your last action: <b id="previewTask">No store activity yet</b>
+            </p>
+          </div>
+        </div>
+        <div class="card" style="min-height: auto">
+          <h3>Real-time metrics</h3>
+          <p style="font-size: 14px; line-height: 2">
+            Active clients: <b id="activeUsers">0</b><br />AWS:
+            <b id="metricAws">0</b> · Azure: <b id="metricAzure">0</b> · GCP:
+            <b id="metricGcp">0</b><br />Uptime:
+            <b style="color: #4ade80">100.0%</b> · Mode:
+            <b id="modeText">REAL</b>
+          </p>
+          <p class="small" id="modeExplain">
+            REAL MODE: Counts change only from Book Store activity. No fake.
+          </p>
+          <p
+            class="small"
+            id="firebaseStatus"
+            style="color: #4ade80; margin-top: 8px"
+          >
+            Firebase live: waiting for Book Store visitor...
+          </p>
+        </div>
+      </div>
+      <div class="card section" id="topologyCard">
+        <h3>Task routing: each task goes to the cheapest healthy cloud</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>AWS</th>
+              <th>Azure</th>
+              <th>GCP</th>
+              <th>Served by now</th>
+            </tr>
+          </thead>
+          <tbody id="routingTable"></tbody>
+        </table>
+        <p class="small" style="margin-top: 14px">
+          Prices are illustrative (₹ per task). Edit the P table in the code to
+          match your own quotes. If a cloud is down, the next cheapest healthy
+          cloud takes the task.
+        </p>
+      </div>
+      <div class="card section">
+        <h3>Cloud specifications</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Cloud</th>
+              <th>Region</th>
+              <th>Service</th>
+              <th>Job</th>
+              <th>Latency</th>
+              <th>Requests (60 s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AWS</td>
+              <td>ap-south-1 Mumbai</td>
+              <td>S3 static website</td>
+              <td>Hosting, browse, checkout</td>
+              <td id="specAwsMs">28 ms</td>
+              <td id="specAwsReq">0</td>
+            </tr>
+            <tr>
+              <td>Azure</td>
+              <td>Central India</td>
+              <td>Static Web Apps</td>
+              <td>Login, cart</td>
+              <td id="specAzureMs">18 ms</td>
+              <td id="specAzureReq">0</td>
+            </tr>
+            <tr>
+              <td>GCP</td>
+              <td>asia-south1 Mumbai</td>
+              <td>Cloud Storage and Firebase</td>
+              <td>Rating, live count, recommendations</td>
+              <td id="specGcpMs">18 ms</td>
+              <td id="specGcpReq">0</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card section">
+        <h3>Google Analytics</h3>
+        <p class="small" style="line-height: 2">
+          Live users: <b style="color: #fff" id="gaLiveUsers">0</b> · Today
+          visits: <b style="color: #fff">12</b> · Top city:
+          <b style="color: #fff">Hyderabad</b> · Top book:
+          <b style="color: #fff">Atomic Habits</b><br /><a
+            href="https://analytics.google.com"
+            target="_blank"
+            style="color: #facc15"
+            >Open GA Real-Time →</a
+          >
+        </p>
+      </div>
+      <div class="card section" id="liveTrafficCard">
+        <h3>Live traffic</h3>
+        <label class="small">View</label>
+        <select
+          id="trafficView"
+          onchange="changeTrafficView(this.value)"
+          class="input"
+          style="margin-top: 6px"
+        >
+          <option value="real" selected>
+            Real: only requests from the Book Store
+          </option>
+          <option value="demo">Demo: only generated demo requests</option>
+          <option value="all">All: Real + Demo together</option>
+        </select>
+        <p class="small" style="margin: 14px 0">
+          Demo requests are generated for presentations. They are flagged and
+          never mixed into Real view.
+        </p>
+        <div
+          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px"
+        >
+          <button class="whiteBtn" onclick="generateFakeBatch()">
+            Generate 10 demo rows</button
+          ><button class="whiteBtn" id="autoBtn" onclick="toggleAutoDemo()">
+            Pause auto demo</button
+          ><button class="whiteBtn" onclick="clearLog()">Clear</button
+          ><button class="whiteBtn" onclick="exportCSV()">Export CSV</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Task</th>
+              <th>Served by</th>
+              <th>Type</th>
+            </tr>
+          </thead>
+          <tbody id="activityLog"></tbody>
+        </table>
+        <p
+          class="small"
+          id="trafficEmpty"
+          style="margin-top: 10px; display: none"
+        >
+          No requests in this view yet. Use the Book Store, or switch View to
+          Demo and Generate 10 demo rows.
+        </p>
+      </div>
+      <div class="card section" id="failoverSection">
+        <h3>Failover</h3>
+        <span
+          id="failoverPill"
+          style="
+            display: inline-block;
+            border: 1px solid #16a34a;
+            color: #4ade80;
+            background: rgba(22, 163, 74, 0.12);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-bottom: 14px;
+          "
+          >All systems operational</span
+        >
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button
+            class="whiteBtn"
+            id="btnOutageAWS"
+            onclick="toggleOutage('AWS')"
+          >
+            Simulate AWS outage</button
+          ><button
+            class="whiteBtn"
+            id="btnOutageAZURE"
+            onclick="toggleOutage('AZURE')"
+          >
+            Simulate Azure outage</button
+          ><button
+            class="whiteBtn"
+            id="btnOutageGCP"
+            onclick="toggleOutage('GCP')"
+          >
+            Simulate GCP outage
+          </button>
+        </div>
+        <p class="small" style="margin-top: 16px">
+          Outages here are simulated. Real outages are detected by the health
+          checks (every 5 seconds). Both remove the cloud from routing, and the
+          Book Store follows the same rule.
+        </p>
+        <p
+          class="small"
+          id="failoverSectionLog"
+          style="margin-top: 8px; color: #4ade80"
+        ></p>
+      </div>
+      <div
+        id="costAnalysisSection"
+        style="scroll-margin-top: 20px; margin-top: 16px"
+      >
+        <div
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px"
+          class="costGrid"
+        >
+          <div class="card" style="min-height: auto">
+            <h3>Monthly cost (₹), edit to match your quotes</h3>
+            <label class="small">Single cloud, one always-on server</label
+            ><input
+              id="costSingle"
+              class="input"
+              type="number"
+              value="800"
+              oninput="updateCostAnalysis()"
+            />
+            <label class="small">AWS S3 static</label
+            ><input
+              id="costAws"
+              class="input"
+              type="number"
+              value="0"
+              oninput="updateCostAnalysis()"
+            />
+            <label class="small">Azure Static Web Apps</label
+            ><input
+              id="costAzure"
+              class="input"
+              type="number"
+              value="0"
+              oninput="updateCostAnalysis()"
+            />
+            <label class="small">GCP Cloud Storage</label
+            ><input
+              id="costGcp"
+              class="input"
+              type="number"
+              value="0"
+              oninput="updateCostAnalysis()"
+            />
+            <p class="small">
+              Static hosting has no server to pay for, so this saving comes from
+              free tiers, not from multi-cloud itself.
+            </p>
+            <p
+              class="small"
+              id="costSummary"
+              style="margin-top: 10px; color: #4ade80"
+            ></p>
+          </div>
+          <div class="card" style="min-height: auto">
+            <h3>Scale to zero (simulated policy)</h3>
+            <div
+              style="font-size: 34px; font-weight: 800; color: #fff"
+              id="scaleVisitors"
+            >
+              0
+            </div>
+            <p class="small">visitors on the store now</p>
+            <p style="margin-top: 18px">
+              Compute: <b id="scaleCompute">Sleeping (scaled to zero), ₹0</b>
+            </p>
+            <p
+              class="small"
+              id="scaleTimer"
+              style="margin-top: 8px; color: #facc15"
+            ></p>
+            <p class="small" style="margin-top: 14px">
+              1 instance per 10 visitors at ₹1.1 per hour; stops after 10
+              seconds with no visitors.
+            </p>
+          </div>
+        </div>
+        <div class="card section">
+          <h3>Base paper data (the paper's numbers, not ours)</h3>
+          <select
+            id="paperDataSelect"
+            class="input"
+            onchange="updatePaperChart()"
+          >
+            <option value="cost" selected>I Cost savings %</option>
+            <option value="response">II Response time improvement %</option>
+            <option value="availability">III Availability %</option>
+            <option value="latency">IV Latency reduction %</option>
+          </select>
+          <div
+            id="paperChart"
+            style="
+              display: flex;
+              align-items: flex-end;
+              gap: 28px;
+              height: 180px;
+              padding: 24px 18px 0;
+            "
+          ></div>
+          <div
+            id="paperLabels"
+            style="display: flex; gap: 28px; padding: 8px 18px 0"
+          ></div>
+        </div>
+      </div>
+      <div class="card section" id="setupSection">
+        <h3>Your deployed links</h3>
+        <p class="small" style="margin-bottom: 18px">
+          Leave blank to rehearse in demo mode. Open this dashboard from your
+          laptop or from the AWS link: browsers block checks to http:// links
+          from https:// pages.
+        </p>
+        <label class="small">AWS S3 website URL</label
+        ><input id="awsUrl" class="input" type="url" />
+        <label class="small">Azure Static Web App URL</label
+        ><input id="azureUrl" class="input" type="url" />
+        <label class="small">GCP bucket URL</label
+        ><input id="gcpUrl" class="input" type="url" />
+        <label class="small"
+          >Firebase Realtime Database URL (same as FB in bookstore.html)</label
+        ><input
+          id="fbUrl"
+          class="input"
+          type="url"
+          value="https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app"
+        />
+        <button class="whiteBtn" onclick="saveAndCheckLinks()">
+          Save and start checking
+        </button>
+        <p
+          class="small"
+          id="checkResult"
+          style="margin-top: 14px; line-height: 1.8"
+        ></p>
+      </div>
+    </div>
+    <script>
+      setInterval(() => {
+        document.getElementById("clock").innerText =
+          new Date().toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          }) +
+          ", " +
+          new Date().toLocaleTimeString("en-GB", {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+      }, 1000);
+      let TASK_TO_CLOUD = {
+        browse: "AWS",
+        checkout: "AWS",
+        login: "AZURE",
+        cart: "AZURE",
+        live: "GCP",
+        rating: "GCP",
+        reco: "GCP",
+      };
+      let TASK_COST = {
+        browse: "₹0.001",
+        checkout: "₹0.001",
+        login: "₹0.000",
+        cart: "₹0.000",
+        live: "₹0.000",
+        rating: "₹0.000",
+        reco: "₹0.000",
+      };
+      let P = {
+        browse: { AWS: 0.001, AZURE: 0.004, GCP: 0.003 },
+        login: { AWS: 0.02, AZURE: 0, GCP: 0.01 },
+        cart: { AWS: 0.02, AZURE: 0, GCP: 0.01 },
+        rating: { AWS: 0.015, AZURE: 0.01, GCP: 0 },
+        live: { AWS: 0.015, AZURE: 0.01, GCP: 0 },
+        reco: { AWS: 0.02, AZURE: 0.015, GCP: 0 },
+        checkout: { AWS: 0.001, AZURE: 0.004, GCP: 0.003 },
+      };
+      let LABEL = { AWS: "AWS", AZURE: "Azure", GCP: "GCP" };
+      let downClouds = new Set(),
+        mode = "real",
+        autoDemo = false,
+        demoTimer = null,
+        trafficView = "real";
+      let activity = [];
+      let realCounts = {
+        AWS: { browse: 0, checkout: 0 },
+        AZURE: { login: 0, cart: 0 },
+        GCP: { live: 0, rating: 0 },
+      };
+      let demoCounts = {
+        AWS: { browse: 0, checkout: 0 },
+        AZURE: { login: 0, cart: 0 },
+        GCP: { live: 0, rating: 0 },
+      };
+      let myCurrentServer = null,
+        myCurrentTask = null,
+        hasActivity = false,
+        lastVisitorTime = 0,
+        healthTimer = null,
+        isExpired = false,
+        activeClientCount = 0;
+      function setActiveMenu(id) {
+        document
+          .querySelectorAll("#sideMenu a[data-target]")
+          .forEach((a) =>
+            a.classList.toggle("active", a.dataset.target === id),
+          );
+      }
+      function goTo(e, id, el) {
+        e.preventDefault();
+        setActiveMenu(id);
+        if (id === "topSection") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        let t = document.getElementById(id);
+        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      let spySections = [
+        "topSection",
+        "topologyCard",
+        "liveTrafficCard",
+        "failoverSection",
+        "costAnalysisSection",
+        "setupSection",
+      ];
+      function updateScrollSpy() {
+        let current = "topSection",
+          scrollPos = window.scrollY + 180;
+        spySections.forEach((id) => {
+          let el = document.getElementById(id);
+          if (!el) return;
+          let top =
+            id === "topSection"
+              ? 0
+              : el.getBoundingClientRect().top + window.scrollY;
+          if (scrollPos >= top) current = id;
+        });
+        if (
+          window.innerHeight + window.scrollY >=
+          document.body.offsetHeight - 60
+        )
+          current = "setupSection";
+        setActiveMenu(current);
+      }
+      window.addEventListener("scroll", updateScrollSpy, { passive: true });
+      window.addEventListener("resize", updateScrollSpy);
+      function totalOf(o, c) {
+        return Object.values(o[c]).reduce((a, b) => a + b, 0);
+      }
+      function displayTotal(c) {
+        return mode === "demo"
+          ? totalOf(realCounts, c) + totalOf(demoCounts, c)
+          : totalOf(realCounts, c);
+      }
+      function displayAll() {
+        return (
+          displayTotal("AWS") + displayTotal("AZURE") + displayTotal("GCP")
+        );
+      }
+      function breakdownText(c) {
+        let p = [];
+        for (let k in realCounts[c])
+          if (realCounts[c][k] > 0) p.push(k + " task: " + realCounts[c][k]);
+        if (mode === "demo")
+          for (let k in demoCounts[c])
+            if (demoCounts[c][k] > 0)
+              p.push(k + " task: " + demoCounts[c][k] + " DEMO");
+        return p.length ? p.join(" · ") : "No requests yet";
+      }
+      function cheapestHealthy(task) {
+        let h = ["AWS", "AZURE", "GCP"].filter((c) => !downClouds.has(c));
+        if (!h.length) return "-";
+        h.sort((a, b) => P[task][a] - P[task][b]);
+        return h[0];
+      }
+      function updateTopology() {
+        let rows = "";
+        for (let task in P) {
+          let s = cheapestHealthy(task);
+          rows += `<tr><td>${task}</td><td>₹${P[task].AWS}</td><td>₹${P[task].AZURE}</td><td>₹${P[task].GCP}</td><td><b style="color:#fff">${LABEL[s] || s}</b></td></tr>`;
+        }
+        document.getElementById("routingTable").innerHTML = rows;
+        let set = (id, v) => {
+          let e = document.getElementById(id);
+          if (e) e.innerText = v;
+        };
+        set("specAwsReq", downClouds.has("AWS") ? 0 : displayTotal("AWS"));
+        set(
+          "specAzureReq",
+          downClouds.has("AZURE") ? 0 : displayTotal("AZURE"),
+        );
+        set("specGcpReq", downClouds.has("GCP") ? 0 : displayTotal("GCP"));
+        set("specAwsMs", downClouds.has("AWS") ? "DOWN" : "28 ms");
+        set("specAzureMs", downClouds.has("AZURE") ? "DOWN" : "18 ms");
+        set("specGcpMs", downClouds.has("GCP") ? "DOWN" : "18 ms");
+      }
+      function updateFailoverSection() {
+        let pill = document.getElementById("failoverPill"),
+          log = document.getElementById("failoverSectionLog");
+        if (downClouds.size === 0) {
+          pill.innerText = "All systems operational";
+          pill.style.borderColor = "#16a34a";
+          pill.style.color = "#4ade80";
+          pill.style.background = "rgba(22,163,74,.12)";
+          log.innerText = "";
+        } else {
+          let d = [...downClouds].map((c) => LABEL[c]).join(" + ");
+          pill.innerText = d + " outage simulated";
+          pill.style.borderColor = "#dc2626";
+          pill.style.color = "#f87171";
+          pill.style.background = "rgba(220,38,38,.12)";
+          log.innerText =
+            d +
+            " removed from routing. Next cheapest healthy cloud takes the task.";
+        }
+        ["AWS", "AZURE", "GCP"].forEach((c) => {
+          let b = document.getElementById("btnOutage" + c);
+          if (b)
+            b.innerText = downClouds.has(c)
+              ? "Restore " + LABEL[c]
+              : "Simulate " + LABEL[c] + " outage";
+        });
+        let top = document.getElementById("modePill");
+        if (top && mode === "real")
+          top.innerText =
+            downClouds.size === 0
+              ? "All systems operational"
+              : [...downClouds].map((c) => LABEL[c]).join(" + ") +
+                " outage simulated";
+      }
+      function updateCostAnalysis() {
+        let single = +document.getElementById("costSingle").value || 0,
+          multi =
+            (+document.getElementById("costAws").value || 0) +
+            (+document.getElementById("costAzure").value || 0) +
+            (+document.getElementById("costGcp").value || 0);
+        let saving = single ? Math.round(((single - multi) / single) * 100) : 0;
+        document.getElementById("costSummary").innerText =
+          "Multi-cloud total: ₹" +
+          multi +
+          " · Single cloud: ₹" +
+          single +
+          " · Save " +
+          saving +
+          "% per month (₹" +
+          (single - multi) +
+          ")";
+        let boxes = document.querySelectorAll("#costCard .costBox b");
+        if (boxes[0]) boxes[0].innerText = "₹" + single;
+        if (boxes[1]) boxes[1].innerText = "₹" + multi;
+        let sb = document.querySelector("#costCard .save");
+        if (sb) sb.innerText = "Save " + saving + "% per month";
+      }
+      function expireIfOffline() {
+        if (activeClientCount > 0) return;
+        if (!lastVisitorTime || isExpired) return;
+        if (Date.now() - lastVisitorTime < 10000) return;
+        isExpired = true;
+        hasActivity = false;
+        realCounts = {
+          AWS: { browse: 0, checkout: 0 },
+          AZURE: { login: 0, cart: 0 },
+          GCP: { live: 0, rating: 0 },
+        };
+        if (mode !== "demo" || !autoDemo)
+          demoCounts = {
+            AWS: { browse: 0, checkout: 0 },
+            AZURE: { login: 0, cart: 0 },
+            GCP: { live: 0, rating: 0 },
+          };
+        renderAll();
+      }
+      function updateScaleToZero() {
+        expireIfOffline();
+        let secondsSince = lastVisitorTime
+          ? Math.floor((Date.now() - lastVisitorTime) / 1000)
+          : 999;
+        let isOnline =
+          activeClientCount > 0 ||
+          (lastVisitorTime > 0 && secondsSince < 10 && !isExpired);
+        let visitors = isOnline
+          ? mode === "demo"
+            ? Math.max(activeClientCount, displayAll())
+            : activeClientCount
+          : 0;
+        let instances = visitors > 0 ? Math.ceil(visitors / 10) : 0;
+        document.getElementById("scaleVisitors").innerText = visitors;
+        document.getElementById("scaleCompute").innerText =
+          instances === 0
+            ? "Sleeping (scaled to zero), ₹0"
+            : instances +
+              " instance" +
+              (instances > 1 ? "s" : "") +
+              " running, ₹" +
+              (instances * 1.1).toFixed(1) +
+              " per hour";
+        let timer = document.getElementById("scaleTimer");
+        if (timer) {
+          if (activeClientCount > 0)
+            timer.innerText =
+              activeClientCount + " client(s) online. Server running.";
+          else if (isOnline)
+            timer.innerText =
+              "Client online. Dashboard + server will become zero in " +
+              (10 - secondsSince) +
+              " seconds if offline.";
+          else if (lastVisitorTime > 0)
+            timer.innerText =
+              "Client offline. Dashboard count 0. Server scaled to zero.";
+          else timer.innerText = "No client yet. Server is sleeping.";
+        }
+        document.getElementById("activeUsers").innerText = visitors;
+        let ga = document.getElementById("gaLiveUsers");
+        if (ga) ga.innerText = visitors;
+      }
+      setInterval(updateScaleToZero, 1000);
+      let PAPER_DATA = {
+        cost: {
+          values: [18, 12, 15, 10],
+          labels: ["AWS", "Azure", "GCP", "Multi"],
+        },
+        response: {
+          values: [22, 16, 19, 28],
+          labels: ["AWS", "Azure", "GCP", "Multi"],
+        },
+        availability: {
+          values: [99, 98, 99, 100],
+          labels: ["AWS", "Azure", "GCP", "Multi"],
+        },
+        latency: {
+          values: [14, 11, 17, 24],
+          labels: ["AWS", "Azure", "GCP", "Multi"],
+        },
+      };
+      function updatePaperChart() {
+        let d = PAPER_DATA[document.getElementById("paperDataSelect").value],
+          max = Math.max(...d.values),
+          colors = ["#f59e0b", "#3b82f6", "#22c55e", "#a855f7"];
+        document.getElementById("paperChart").innerHTML = d.values
+          .map(
+            (v, i) =>
+              `<div style="flex:1;text-align:center"><div style="font-size:13px;margin-bottom:6px">${v}</div><div style="height:${Math.max(12, (v / max) * 130)}px;background:${colors[i]};border-radius:6px 6px 0 0"></div></div>`,
+          )
+          .join("");
+        document.getElementById("paperLabels").innerHTML = d.labels
+          .map(
+            (l) =>
+              `<div style="flex:1;text-align:center" class="small">${l}</div>`,
+          )
+          .join("");
+      }
+      function renderAll() {
+        let map = {
+          AWS: [
+            "awsCount",
+            "awsBreakdown",
+            "awsDemoTag",
+            "cardAWS",
+            "awsBadge",
+            "awsMs",
+            "28 ms",
+          ],
+          AZURE: [
+            "azureCount",
+            "azureBreakdown",
+            "azureDemoTag",
+            "cardAzure",
+            "azureBadge",
+            "azureMs",
+            "19 ms",
+          ],
+          GCP: [
+            "gcpCount",
+            "gcpBreakdown",
+            "gcpDemoTag",
+            "cardGCP",
+            "gcpBadge",
+            "gcpMs",
+            "25 ms",
+          ],
+        };
+        for (let cloud in map) {
+          let [countId, breakId, tagId, cardId, badgeId, msId, ms] = map[cloud];
+          let down = downClouds.has(cloud);
+          document.getElementById(countId).innerText = down
+            ? 0
+            : displayTotal(cloud);
+          document.getElementById(breakId).innerText = down
+            ? "Server DOWN - 0 requests"
+            : breakdownText(cloud);
+          document.getElementById(tagId).style.display =
+            mode === "demo" && totalOf(demoCounts, cloud) > 0
+              ? "inline-block"
+              : "none";
+          document.getElementById(cardId).classList.toggle("down", down);
+          let badge = document.getElementById(badgeId);
+          badge.className = down ? "offline" : "online";
+          badge.innerText = down ? "Offline" : "Online";
+          document.getElementById(msId).innerText = down ? "DOWN" : ms;
+        }
+        let a = downClouds.has("AWS") ? 0 : displayTotal("AWS"),
+          z = downClouds.has("AZURE") ? 0 : displayTotal("AZURE"),
+          g = downClouds.has("GCP") ? 0 : displayTotal("GCP"),
+          healthy = a + z + g;
+        let aPct = healthy ? Math.round((a / healthy) * 100) : 0,
+          zPct = healthy ? Math.round((z / healthy) * 100) : 0,
+          gPct = healthy ? 100 - aPct - zPct : 0;
+        if (downClouds.has("AWS")) aPct = 0;
+        if (downClouds.has("AZURE")) zPct = 0;
+        if (downClouds.has("GCP")) gPct = 0;
+        awsPct.innerText = aPct + "%";
+        azurePct.innerText = zPct + "%";
+        gcpPct.innerText = gPct + "%";
+        legendAWS.classList.toggle("down", downClouds.has("AWS"));
+        legendAzure.classList.toggle("down", downClouds.has("AZURE"));
+        legendGCP.classList.toggle("down", downClouds.has("GCP"));
+        let pie = document.getElementById("pieChart");
+        if (!healthy) pie.style.background = "#1e2a4a";
+        else if (downClouds.size === 0)
+          pie.style.background = `conic-gradient(#f59e0b 0 ${aPct}%,#3b82f6 ${aPct}% ${aPct + zPct}%,#22c55e ${aPct + zPct}% 100%)`;
+        else if (downClouds.has("AWS") && downClouds.size === 1)
+          pie.style.background = `conic-gradient(#3b82f6 0 ${zPct}%,#22c55e ${zPct}% 100%)`;
+        else if (downClouds.has("AZURE") && downClouds.size === 1)
+          pie.style.background = `conic-gradient(#f59e0b 0 ${aPct}%,#22c55e ${aPct}% 100%)`;
+        else if (downClouds.has("GCP") && downClouds.size === 1)
+          pie.style.background = `conic-gradient(#f59e0b 0 ${aPct}%,#3b82f6 ${aPct}% 100%)`;
+        else
+          pie.style.background = !downClouds.has("AWS")
+            ? "#f59e0b"
+            : !downClouds.has("AZURE")
+              ? "#3b82f6"
+              : "#22c55e";
+        pieNote.innerText =
+          isExpired && activeClientCount === 0
+            ? "Client offline. Scaled to zero. No live requests."
+            : !hasActivity && mode === "real"
+              ? "No store activity yet. Use the Book Store or generate demo requests."
+              : "Total: " +
+                displayAll() +
+                " request(s) · Active clients: " +
+                activeClientCount +
+                " · " +
+                (mode === "demo"
+                  ? "DEMO MODE - Real + Fake"
+                  : "REAL MODE - Book Store activity only");
+        metricAws.innerText = downClouds.has("AWS") ? 0 : displayTotal("AWS");
+        metricAzure.innerText = downClouds.has("AZURE")
+          ? 0
+          : displayTotal("AZURE");
+        metricGcp.innerText = downClouds.has("GCP") ? 0 : displayTotal("GCP");
+        modeText.innerText = mode.toUpperCase();
+        previewTask.innerText =
+          isExpired && activeClientCount === 0
+            ? "Client offline - scaled to zero"
+            : myCurrentTask
+              ? myCurrentTask + " → " + myCurrentServer
+              : "No store activity yet";
+        let filtered = [...activity]
+          .reverse()
+          .filter((x) =>
+            trafficView === "real"
+              ? x.type === "Manual" || x.type === "Real"
+              : trafficView === "demo"
+                ? x.type === "Demo"
+                : true,
+          );
+        let h = filtered
+          .slice(0, 60)
+          .map(
+            (x) =>
+              `<tr><td>${x.time}</td><td>${x.task}</td><td>${LABEL[x.server] || x.server}</td><td>${x.type}</td></tr>`,
+          )
+          .join("");
+        document.getElementById("activityLog").innerHTML = h;
+        trafficEmpty.style.display = h ? "none" : "block";
+        updateTopology();
+        updateFailoverSection();
+        updateCostAnalysis();
+        let visitors =
+          activeClientCount > 0
+            ? mode === "demo"
+              ? Math.max(activeClientCount, displayAll())
+              : activeClientCount
+            : !isExpired &&
+                lastVisitorTime &&
+                Date.now() - lastVisitorTime < 10000
+              ? mode === "demo"
+                ? Math.max(activeClientCount, displayAll())
+                : activeClientCount
+              : 0;
+        document.getElementById("activeUsers").innerText = visitors;
+        document.getElementById("scaleVisitors").innerText = visitors;
+        let ga = document.getElementById("gaLiveUsers");
+        if (ga) ga.innerText = visitors;
+      }
+      function manualAction(task) {
+        let server = cheapestHealthy(task);
+        if (server === "-") {
+          alert("All clouds DOWN");
+          return;
+        }
+        lastVisitorTime = Date.now();
+        isExpired = false;
+        if (activeClientCount === 0) {
+          realCounts = {
+            AWS: { browse: 0, checkout: 0 },
+            AZURE: { login: 0, cart: 0 },
+            GCP: { live: 0, rating: 0 },
+          };
+          if (!(task in realCounts[server])) realCounts[server][task] = 0;
+          realCounts[server][task] = 1;
+        }
+        myCurrentServer = server;
+        myCurrentTask = task;
+        hasActivity = true;
+        activity.push({
+          time: new Date().toLocaleTimeString("en-GB"),
+          task,
+          server,
+          cost: TASK_COST[task],
+          type: "Manual",
+        });
+        renderAll();
+        updateScaleToZero();
+      }
+      function addFakeOne() {
+        let tasks = [
+            "browse",
+            "browse",
+            "live",
+            "cart",
+            "login",
+            "rating",
+            "checkout",
+            "live",
+          ],
+          t = tasks[Math.floor(Math.random() * tasks.length)],
+          server = cheapestHealthy(t);
+        if (server === "-") return;
+        lastVisitorTime = Date.now();
+        isExpired = false;
+        activity.push({
+          time: new Date().toLocaleTimeString("en-GB"),
+          task: t,
+          server,
+          cost: TASK_COST[t],
+          type: "Demo",
+        });
+        demoCounts[server][t] = (demoCounts[server][t] || 0) + 1;
+        hasActivity = true;
+        if (
+          totalOf(demoCounts, "AWS") +
+            totalOf(demoCounts, "AZURE") +
+            totalOf(demoCounts, "GCP") >
+          18
+        ) {
+          let keys = [];
+          for (let c in demoCounts)
+            for (let k in demoCounts[c])
+              if (demoCounts[c][k] > 0) keys.push([c, k]);
+          let r = keys[Math.floor(Math.random() * keys.length)];
+          demoCounts[r[0]][r[1]]--;
+        }
+        renderAll();
+        updateScaleToZero();
+      }
+      function generateFakeBatch() {
+        if (mode !== "demo") {
+          trafficView = "demo";
+          document.getElementById("trafficView").value = "demo";
+          setMode("demo");
+        }
+        for (let i = 0; i < 10; i++) addFakeOne();
+      }
+      function startDemoTimer() {
+        clearInterval(demoTimer);
+        demoTimer = setInterval(() => {
+          if (mode === "demo" && autoDemo) addFakeOne();
+        }, 2500);
+      }
+      function toggleAutoDemo() {
+        autoDemo = !autoDemo;
+        document.getElementById("autoBtn").innerText = autoDemo
+          ? "Pause auto demo"
+          : "Resume auto demo";
+        if (autoDemo) {
+          if (mode !== "demo") setMode("demo");
+          startDemoTimer();
+        } else clearInterval(demoTimer);
+      }
+      function changeTrafficView(v) {
+        trafficView = v;
+        if (v === "demo") setMode("demo");
+        if (v === "real") setMode("real");
+        renderAll();
+      }
+      function exportCSV() {
+        let rows = [["Time", "Task", "Served by", "Type", "Cost"]];
+        [...activity]
+          .reverse()
+          .forEach((x) =>
+            rows.push([
+              x.time,
+              x.task,
+              LABEL[x.server] || x.server,
+              x.type,
+              x.cost,
+            ]),
+          );
+        let a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([rows.map((r) => r.join(",")).join("\n")], {
+            type: "text/csv",
+          }),
+        );
+        a.download = "live-traffic.csv";
+        a.click();
+      }
+      function setMode(m) {
+        mode = m;
+        btnReal.style.outline = m === "real" ? "2px solid #fff" : "none";
+        btnDemo.style.outline = m === "demo" ? "2px solid #fff" : "none";
+        let pill = document.getElementById("modePill");
+        pill.innerText =
+          m === "real" ? "All systems operational" : "DEMO MODE - Real + Fake";
+        pill.className = m === "real" ? "pill" : "pill demo";
+        modeExplain.innerText =
+          m === "real"
+            ? "REAL MODE: Counts change only from Book Store activity. No fake."
+            : "DEMO MODE: Total = Real + Fake demo. Fake rows labelled Demo.";
+        let tv = document.getElementById("trafficView");
+        if (tv && trafficView !== "all") {
+          tv.value = m;
+          trafficView = m;
+        }
+        if (m === "demo") {
+          autoDemo = true;
+          document.getElementById("autoBtn").innerText = "Pause auto demo";
+          startDemoTimer();
+        } else clearInterval(demoTimer);
+        renderAll();
+      }
+      function failCloud(cloud) {
+        if (downClouds.has(cloud)) {
+          alert(cloud + " already DOWN");
+          return;
+        }
+        if (downClouds.size >= 2) {
+          alert("Cannot fail 3rd cloud");
+          return;
+        }
+        downClouds.add(cloud);
+        let healthy = ["AWS", "AZURE", "GCP"].filter((c) => !downClouds.has(c));
+        if (mode === "demo") {
+          let moved = { ...demoCounts[cloud] };
+          for (let k in demoCounts[cloud]) demoCounts[cloud][k] = 0;
+          let i = 0;
+          for (let task in moved)
+            for (let n = 0; n < moved[task]; n++) {
+              let tgt = healthy[i++ % healthy.length];
+              demoCounts[tgt][task] = (demoCounts[tgt][task] || 0) + 1;
+            }
+        }
+        failoverLog.innerText =
+          cloud +
+          " DOWN - Removed from pie - Traffic moved to " +
+          healthy.join(" + ");
+        pollPresence();
+        renderAll();
+      }
+      function toggleOutage(cloud) {
+        if (downClouds.has(cloud)) {
+          downClouds.delete(cloud);
+          failoverLog.innerText = downClouds.size
+            ? [...downClouds].join(" + ") + " DOWN"
+            : "System healthy - All 3 in pie";
+          pollPresence();
+          renderAll();
+          return;
+        }
+        failCloud(cloud);
+      }
+      function restoreAll() {
+        downClouds.clear();
+        failoverLog.innerText = "System healthy - All 3 in pie";
+        pollPresence();
+        renderAll();
+      }
+      function clearLog() {
+        activity = [];
+        demoCounts = {
+          AWS: { browse: 0, checkout: 0 },
+          AZURE: { login: 0, cart: 0 },
+          GCP: { live: 0, rating: 0 },
+        };
+        renderAll();
+      }
+      function resetCounts() {
+        downClouds.clear();
+        activity = [];
+        hasActivity = false;
+        myCurrentServer = null;
+        myCurrentTask = null;
+        lastVisitorTime = 0;
+        isExpired = false;
+        demoCounts = {
+          AWS: { browse: 0, checkout: 0 },
+          AZURE: { login: 0, cart: 0 },
+          GCP: { live: 0, rating: 0 },
+        };
+        trafficView = "real";
+        document.getElementById("trafficView").value = "real";
+        setMode("real");
+        pollPresence();
+        updateScaleToZero();
+      }
+      function loadSavedLinks() {
+        ["awsUrl", "azureUrl", "gcpUrl"].forEach(
+          (id) =>
+            (document.getElementById(id).value =
+              localStorage.getItem(id) || ""),
+        );
+        document.getElementById("fbUrl").value =
+          localStorage.getItem("fbUrl") ||
+          "https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app";
+      }
+      async function checkOneLink(name, url) {
+        if (!url) return name + ": demo mode (blank)";
+        if (location.protocol === "https:" && url.startsWith("http://"))
+          return (
+            name +
+            ": blocked - browser blocks http:// check from https:// page. Open dashboard from laptop or AWS link."
+          );
+        let s = Date.now();
+        try {
+          await fetch(url, { mode: "no-cors", cache: "no-store" });
+          return name + ": Online · " + (Date.now() - s) + " ms · " + url;
+        } catch (e) {
+          return name + ": Check failed / offline · " + url;
+        }
+      }
+      async function runHealthChecks() {
+        let aws = awsUrl.value.trim(),
+          azure = azureUrl.value.trim(),
+          gcp = gcpUrl.value.trim(),
+          fb = fbUrl.value.trim();
+        if (!aws && !azure && !gcp && !fb) {
+          checkResult.innerHTML = "Demo mode: All links blank.";
+          return;
+        }
+        checkResult.innerText = "Checking every 5 seconds...";
+        let lines = await Promise.all([
+          checkOneLink("AWS", aws),
+          checkOneLink("Azure", azure),
+          checkOneLink("GCP", gcp),
+          checkOneLink("Firebase", fb),
+        ]);
+        checkResult.innerHTML = lines.join("<br>");
+      }
+      function saveAndCheckLinks() {
+        ["awsUrl", "azureUrl", "gcpUrl", "fbUrl"].forEach((id) =>
+          localStorage.setItem(id, document.getElementById(id).value.trim()),
+        );
+        runHealthChecks();
+        clearInterval(healthTimer);
+        healthTimer = setInterval(runHealthChecks, 5000);
+        alert("Saved. Health checking started - every 5 seconds.");
+      }
+      /* FIREBASE LIVE + MULTI-CLIENT */
+      let FB =
+        "https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app";
+      let lastFirebaseKey = "",
+        firstFirebaseLoad = true;
+      async function pollFirebase() {
+        try {
+          let res = await fetch(FB + "/events.json", { cache: "no-store" });
+          let data = await res.json();
+          if (!data || data.error) return;
+          let keys = Object.keys(data).sort(
+            (a, b) => (data[a].ts || 0) - (data[b].ts || 0),
+          );
+          let latestKey = keys[keys.length - 1],
+            latest = data[latestKey];
+          if (!latest || !latest.task) return;
+          if (firstFirebaseLoad) {
+            firstFirebaseLoad = false;
+            lastFirebaseKey = latestKey;
+            return;
+          }
+          if (latestKey === lastFirebaseKey) return;
+          lastFirebaseKey = latestKey;
+          let server = cheapestHealthy(latest.task);
+          if (server === "-") return;
+          activity.push({
+            time: latest.time || new Date().toLocaleTimeString("en-GB"),
+            task: latest.task,
+            server: server,
+            cost: TASK_COST[latest.task] || "₹0.000",
+            type: "Real",
+          });
+          renderAll();
+        } catch (e) {
+          console.log("Firebase poll error", e);
+        }
+      }
+      async function pollPresence() {
+        try {
+          let res = await fetch(FB + "/presence.json", { cache: "no-store" });
+          let data = await res.json();
+          let now = Date.now();
+          let clients = data
+            ? Object.values(data).filter((c) => c && c.ts && now - c.ts < 10000)
+            : [];
+          activeClientCount = clients.length;
+          let status = document.getElementById("firebaseStatus");
+          if (activeClientCount > 0) {
+            lastVisitorTime = now;
+            isExpired = false;
+            hasActivity = true;
+            realCounts = {
+              AWS: { browse: 0, checkout: 0 },
+              AZURE: { login: 0, cart: 0 },
+              GCP: { live: 0, rating: 0 },
+            };
+            clients.forEach((c) => {
+              let task = c.task || "live";
+              let server = cheapestHealthy(task);
+              if (server === "-") return;
+              if (!(task in realCounts[server])) realCounts[server][task] = 0;
+              realCounts[server][task]++;
+            });
+            let last = clients[clients.length - 1];
+            myCurrentTask = last.task;
+            myCurrentServer = cheapestHealthy(last.task);
+            if (status)
+              status.innerText =
+                "Firebase live: connected · Active clients " +
+                activeClientCount;
+          } else {
+            if (hasActivity) isExpired = true;
+            realCounts = {
+              AWS: { browse: 0, checkout: 0 },
+              AZURE: { login: 0, cart: 0 },
+              GCP: { live: 0, rating: 0 },
+            };
+            if (status)
+              status.innerText =
+                "Firebase live: connected · Active clients 0 · waiting for Book Store visitor...";
+          }
+          renderAll();
+          updateScaleToZero();
+        } catch (e) {
+          let status = document.getElementById("firebaseStatus");
+          if (status)
+            status.innerText = "Firebase error: check rules / internet";
+          console.log("Presence poll error", e);
+        }
+      }
+      setInterval(pollFirebase, 2000);
+      setInterval(pollPresence, 2000);
+      loadSavedLinks();
+      updatePaperChart();
+      renderAll();
+      updateScrollSpy();
+      updateScaleToZero();
+      pollFirebase();
+      pollPresence();
+    </script>
+  </body>
+</html>
