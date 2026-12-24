@@ -1,25 +1,53 @@
 <!doctype html>
+<!-- ===================================================== -->
+<!-- FILE: dashboard.html                                  -->
+<!-- FIX 1: Preview client stays 10 seconds                -->
+<!-- FIX 2: Failover shifts to cheapest healthy cloud      -->
+<!-- FIX 3: Restore shifts back to best cheapest cloud     -->
+<!-- Deploy Center removed                                 -->
+<!-- ===================================================== -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Multi-Cloud Dashboard</title>
     <style>
+      /* Reset */
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
       }
+      /* Body dark theme */
       body {
         font-family: Inter, system-ui, Arial, sans-serif;
-        background: #070d1d;
+        background: #050b1d;
         color: #e5e7eb;
         display: flex;
         min-height: 100vh;
+        overflow-x: hidden;
       }
+      body:before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(
+            700px 380px at 75% -5%,
+            rgba(37, 99, 235, 0.35),
+            transparent 60%
+          ),
+          radial-gradient(
+            600px 340px at 15% 110%,
+            rgba(168, 85, 247, 0.22),
+            transparent 60%
+          );
+        pointer-events: none;
+      }
+      /* Sidebar same as index.html */
       .sidebar {
-        width: 210px;
-        background: #0a1128;
+        width: 215px;
+        background: rgba(10, 17, 40, 0.92);
         border-right: 1px solid #1e293b;
         padding: 22px 14px;
         position: fixed;
@@ -28,6 +56,8 @@
         top: 0;
         display: flex;
         flex-direction: column;
+        z-index: 2;
+        overflow-y: auto;
       }
       .logo {
         text-align: center;
@@ -68,23 +98,43 @@
         background: #162447;
         color: #fff;
       }
+      /* Submenu under Dashboard */
+      .submenu {
+        margin: 2px 0 8px 12px;
+        padding-left: 10px;
+        border-left: 1px solid #1e3a5f;
+      }
+      .submenu a {
+        padding: 8px 10px;
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 2px;
+      }
+      .submenu a.active {
+        background: #162447;
+        color: #fff;
+      }
       .user {
         margin-top: auto;
         font-size: 13px;
+        padding-top: 16px;
       }
       .user span {
         color: #94a3b8;
       }
       .main {
-        margin-left: 210px;
+        margin-left: 215px;
         flex: 1;
-        padding: 18px 20px;
+        padding: 22px 26px;
+        position: relative;
+        z-index: 1;
+        max-width: 1280px;
       }
       .topbar {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 16px;
+        margin-bottom: 18px;
       }
       .topbar i {
         color: #cbd5e1;
@@ -94,7 +144,7 @@
         border: 1px solid #16a34a;
         color: #4ade80;
         background: rgba(22, 163, 74, 0.12);
-        padding: 6px 14px;
+        padding: 7px 15px;
         border-radius: 20px;
         font-size: 13px;
       }
@@ -108,13 +158,14 @@
         color: #cbd5e1;
         margin-left: 10px;
       }
+      /* Cloud cards */
       .clouds {
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
         gap: 16px;
       }
       .cloud {
-        background: #0b1530;
+        background: rgba(11, 21, 48, 0.94);
         border-radius: 14px;
         padding: 16px 18px;
         min-height: 215px;
@@ -205,7 +256,7 @@
         margin-top: 16px;
       }
       .card {
-        background: #0b1530;
+        background: rgba(11, 21, 48, 0.94);
         border: 1px solid #1e2a4a;
         border-radius: 14px;
         padding: 18px;
@@ -410,6 +461,7 @@
         }
         .main {
           margin-left: 0;
+          padding: 16px;
         }
         .clouds,
         .grid,
@@ -421,6 +473,7 @@
     </style>
   </head>
   <body>
+    <!-- SIDEBAR -->
     <div class="sidebar">
       <div class="logo">
         <div class="logoBox">
@@ -452,9 +505,10 @@
             />
           </svg>
         </div>
-        <h2>Multi-Cloud<br />Dashboard</h2>
+        <h2>Multi-Cloud<br />Platform</h2>
       </div>
       <div class="menu" id="sideMenu">
+        <a href="index.html">Platform Home</a>
         <a
           href="#"
           class="active"
@@ -462,42 +516,46 @@
           onclick="goTo(event, 'topSection', this)"
           >Dashboard</a
         >
-        <a
-          href="#"
-          data-target="topologyCard"
-          onclick="goTo(event, 'topologyCard', this)"
-          >Cloud Topology</a
-        >
-        <a
-          href="#"
-          data-target="liveTrafficCard"
-          onclick="goTo(event, 'liveTrafficCard', this)"
-          >Live Traffic</a
-        >
-        <a
-          href="#"
-          data-target="failoverSection"
-          onclick="goTo(event, 'failoverSection', this)"
-          >Failover</a
-        >
-        <a
-          href="#"
-          data-target="costAnalysisSection"
-          onclick="goTo(event, 'costAnalysisSection', this)"
-          >Cost Analysis</a
-        >
-        <a
-          href="#"
-          data-target="setupSection"
-          onclick="goTo(event, 'setupSection', this)"
-          >Setup</a
-        >
-        <a href="index.html">Platform Home</a
-        ><a href="analyzer.html">Website Analyzer</a
-        ><a href="deploy.html">Deploy Center</a>
+        <div class="submenu">
+          <a
+            href="#"
+            data-target="topologyCard"
+            onclick="goTo(event, 'topologyCard', this)"
+            >Cloud Topology</a
+          >
+          <a
+            href="#"
+            data-target="liveTrafficCard"
+            onclick="goTo(event, 'liveTrafficCard', this)"
+            >Live Traffic</a
+          >
+          <a
+            href="#"
+            data-target="failoverSection"
+            onclick="goTo(event, 'failoverSection', this)"
+            >Failover</a
+          >
+          <a
+            href="#"
+            data-target="costAnalysisSection"
+            onclick="goTo(event, 'costAnalysisSection', this)"
+            >Cost Analysis</a
+          >
+          <a
+            href="#"
+            data-target="setupSection"
+            onclick="goTo(event, 'setupSection', this)"
+            >Setup</a
+          >
+        </div>
+        <a href="analyzer.html">Website Analyzer</a>
+        <a href="index.html#demoProjects">Demo Projects</a>
+        <a href="index.html#architecture">Architecture</a>
       </div>
-      <div class="user"><b>Iliyas Ahamed</b><br /><span>Admin</span></div>
+      <div class="user"><b>User</b><br /><span>Admin</span></div>
     </div>
+
+    <!-- MAIN -->
     <div class="main" id="topSection">
       <div class="topbar">
         <i>Smart. Reliable. Cost-Effective.</i>
@@ -557,7 +615,7 @@
         </div>
       </div>
       <div class="grid">
-        <div class="card" id="trafficCard">
+        <div class="card">
           <h3>Traffic distribution</h3>
           <div class="pieWrap">
             <div class="pie" id="pieChart"></div>
@@ -576,9 +634,7 @@
               </div>
             </div>
           </div>
-          <p class="note" id="pieNote">
-            No store activity yet. Use the Book Store or generate demo requests.
-          </p>
+          <p class="note" id="pieNote">No store activity yet.</p>
           <div class="modeRow">
             <button
               id="btnReal"
@@ -612,10 +668,10 @@
           </div>
           <div class="save">Save 100% per month</div>
         </div>
-        <div class="card" id="failoverCard">
+        <div class="card">
           <h3>Failover control</h3>
           <p class="small">
-            Simulate a cloud outage and watch the traffic move.
+            Failover shifts to cheapest healthy. Restore shifts back to best.
           </p>
           <button class="failBtn" onclick="failCloud('AWS')">
             Initiate failover - AWS</button
@@ -635,6 +691,7 @@
           </p>
         </div>
       </div>
+      <!-- Preview -->
       <div class="bottom">
         <div class="card" style="min-height: auto">
           <h3>Live website preview: Book Store</h3>
@@ -683,19 +740,19 @@
             <b id="modeText">REAL</b>
           </p>
           <p class="small" id="modeExplain">
-            REAL MODE: Counts change only from Book Store activity. No fake.
+            REAL MODE: Book Store activity only.
           </p>
           <p
             class="small"
             id="firebaseStatus"
             style="color: #4ade80; margin-top: 8px"
           >
-            Firebase live: waiting for Book Store visitor...
+            Firebase live: waiting...
           </p>
         </div>
       </div>
       <div class="card section" id="topologyCard">
-        <h3>Task routing: each task goes to the cheapest healthy cloud</h3>
+        <h3>Task routing: cheapest healthy cloud</h3>
         <table>
           <thead>
             <tr>
@@ -709,9 +766,7 @@
           <tbody id="routingTable"></tbody>
         </table>
         <p class="small" style="margin-top: 14px">
-          Prices are illustrative (₹ per task). Edit the P table in the code to
-          match your own quotes. If a cloud is down, the next cheapest healthy
-          cloud takes the task.
+          Failover shifts to next cheapest. Restore shifts back to best.
         </p>
       </div>
       <div class="card section">
@@ -724,14 +779,14 @@
               <th>Service</th>
               <th>Job</th>
               <th>Latency</th>
-              <th>Requests (60 s)</th>
+              <th>Requests</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>AWS</td>
-              <td>ap-south-1 Mumbai</td>
-              <td>S3 static website</td>
+              <td>ap-south-1</td>
+              <td>S3</td>
               <td>Hosting, browse, checkout</td>
               <td id="specAwsMs">28 ms</td>
               <td id="specAwsReq">0</td>
@@ -746,9 +801,9 @@
             </tr>
             <tr>
               <td>GCP</td>
-              <td>asia-south1 Mumbai</td>
-              <td>Cloud Storage and Firebase</td>
-              <td>Rating, live count, recommendations</td>
+              <td>asia-south1</td>
+              <td>Storage + Firebase</td>
+              <td>Rating, live count</td>
               <td id="specGcpMs">18 ms</td>
               <td id="specGcpReq">0</td>
             </tr>
@@ -757,40 +812,28 @@
       </div>
       <div class="card section">
         <h3>Google Analytics</h3>
-        <p class="small" style="line-height: 2">
-          Live users: <b style="color: #fff" id="gaLiveUsers">0</b> · Today
-          visits: <b style="color: #fff">12</b> · Top city:
-          <b style="color: #fff">Hyderabad</b> · Top book:
-          <b style="color: #fff">Atomic Habits</b><br /><a
+        <p class="small">
+          Live users: <b id="gaLiveUsers" style="color: #fff">0</b> ·
+          <a
             href="https://analytics.google.com"
             target="_blank"
             style="color: #facc15"
-            >Open GA Real-Time →</a
+            >Open GA →</a
           >
         </p>
       </div>
       <div class="card section" id="liveTrafficCard">
         <h3>Live traffic</h3>
-        <label class="small">View</label>
         <select
           id="trafficView"
           onchange="changeTrafficView(this.value)"
           class="input"
-          style="margin-top: 6px"
         >
-          <option value="real" selected>
-            Real: only requests from the Book Store
-          </option>
-          <option value="demo">Demo: only generated demo requests</option>
-          <option value="all">All: Real + Demo together</option>
+          <option value="real">Real</option>
+          <option value="demo">Demo</option>
+          <option value="all">All</option>
         </select>
-        <p class="small" style="margin: 14px 0">
-          Demo requests are generated for presentations. They are flagged and
-          never mixed into Real view.
-        </p>
-        <div
-          style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px"
-        >
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
           <button class="whiteBtn" onclick="generateFakeBatch()">
             Generate 10 demo rows</button
           ><button class="whiteBtn" id="autoBtn" onclick="toggleAutoDemo()">
@@ -798,7 +841,7 @@
           ><button class="whiteBtn" onclick="clearLog()">Clear</button
           ><button class="whiteBtn" onclick="exportCSV()">Export CSV</button>
         </div>
-        <table>
+        <table style="margin-top: 14px">
           <thead>
             <tr>
               <th>Time</th>
@@ -812,10 +855,9 @@
         <p
           class="small"
           id="trafficEmpty"
-          style="margin-top: 10px; display: none"
+          style="display: none; margin-top: 10px"
         >
-          No requests in this view yet. Use the Book Store, or switch View to
-          Demo and Generate 10 demo rows.
+          No requests yet.
         </p>
       </div>
       <div class="card section" id="failoverSection">
@@ -826,7 +868,6 @@
             display: inline-block;
             border: 1px solid #16a34a;
             color: #4ade80;
-            background: rgba(22, 163, 74, 0.12);
             padding: 6px 14px;
             border-radius: 20px;
             font-size: 13px;
@@ -855,15 +896,10 @@
             Simulate GCP outage
           </button>
         </div>
-        <p class="small" style="margin-top: 16px">
-          Outages here are simulated. Real outages are detected by the health
-          checks (every 5 seconds). Both remove the cloud from routing, and the
-          Book Store follows the same rule.
-        </p>
         <p
           class="small"
           id="failoverSectionLog"
-          style="margin-top: 8px; color: #4ade80"
+          style="color: #4ade80; margin-top: 8px"
         ></p>
       </div>
       <div
@@ -875,32 +911,29 @@
           class="costGrid"
         >
           <div class="card" style="min-height: auto">
-            <h3>Monthly cost (₹), edit to match your quotes</h3>
-            <label class="small">Single cloud, one always-on server</label
+            <h3>Monthly cost (₹)</h3>
+            <label class="small">Single</label
             ><input
               id="costSingle"
               class="input"
               type="number"
               value="800"
               oninput="updateCostAnalysis()"
-            />
-            <label class="small">AWS S3 static</label
+            /><label class="small">AWS</label
             ><input
               id="costAws"
               class="input"
               type="number"
               value="0"
               oninput="updateCostAnalysis()"
-            />
-            <label class="small">Azure Static Web Apps</label
+            /><label class="small">Azure</label
             ><input
               id="costAzure"
               class="input"
               type="number"
               value="0"
               oninput="updateCostAnalysis()"
-            />
-            <label class="small">GCP Cloud Storage</label
+            /><label class="small">GCP</label
             ><input
               id="costGcp"
               class="input"
@@ -908,50 +941,38 @@
               value="0"
               oninput="updateCostAnalysis()"
             />
-            <p class="small">
-              Static hosting has no server to pay for, so this saving comes from
-              free tiers, not from multi-cloud itself.
-            </p>
-            <p
-              class="small"
-              id="costSummary"
-              style="margin-top: 10px; color: #4ade80"
-            ></p>
+            <p class="small" id="costSummary" style="color: #4ade80"></p>
           </div>
           <div class="card" style="min-height: auto">
-            <h3>Scale to zero (simulated policy)</h3>
+            <h3>Scale to zero</h3>
             <div
               style="font-size: 34px; font-weight: 800; color: #fff"
               id="scaleVisitors"
             >
               0
             </div>
-            <p class="small">visitors on the store now</p>
+            <p class="small">visitors now</p>
             <p style="margin-top: 18px">
-              Compute: <b id="scaleCompute">Sleeping (scaled to zero), ₹0</b>
+              Compute: <b id="scaleCompute">Sleeping, ₹0</b>
             </p>
             <p
               class="small"
               id="scaleTimer"
-              style="margin-top: 8px; color: #facc15"
+              style="color: #facc15; margin-top: 8px"
             ></p>
-            <p class="small" style="margin-top: 14px">
-              1 instance per 10 visitors at ₹1.1 per hour; stops after 10
-              seconds with no visitors.
-            </p>
           </div>
         </div>
         <div class="card section">
-          <h3>Base paper data (the paper's numbers, not ours)</h3>
+          <h3>Base paper data</h3>
           <select
             id="paperDataSelect"
             class="input"
             onchange="updatePaperChart()"
           >
-            <option value="cost" selected>I Cost savings %</option>
-            <option value="response">II Response time improvement %</option>
+            <option value="cost">I Cost savings %</option>
+            <option value="response">II Response time %</option>
             <option value="availability">III Availability %</option>
-            <option value="latency">IV Latency reduction %</option>
+            <option value="latency">IV Latency %</option>
           </select>
           <div
             id="paperChart"
@@ -972,25 +993,23 @@
       <div class="card section" id="setupSection">
         <h3>Your deployed links</h3>
         <p class="small" style="margin-bottom: 18px">
-          Leave blank to rehearse in demo mode. Open this dashboard from your
-          laptop or from the AWS link: browsers block checks to http:// links
-          from https:// pages.
+          Hardcoded. Clearing Recent Pages will not delete them.
         </p>
-        <label class="small">AWS S3 website URL</label
-        ><input id="awsUrl" class="input" type="url" />
-        <label class="small">Azure Static Web App URL</label
-        ><input id="azureUrl" class="input" type="url" />
-        <label class="small">GCP bucket URL</label
-        ><input id="gcpUrl" class="input" type="url" />
-        <label class="small"
-          >Firebase Realtime Database URL (same as FB in bookstore.html)</label
+        <label class="small">AWS S3 URL</label
+        ><input
+          id="awsUrl"
+          class="input"
+          value="http://bookstore-iliyas-2026.s3-website.ap-south-1.amazonaws.com/"
+        /><label class="small">Azure URL</label
+        ><input id="azureUrl" class="input" /><label class="small"
+          >GCP URL</label
+        ><input id="gcpUrl" class="input" /><label class="small"
+          >Firebase URL</label
         ><input
           id="fbUrl"
           class="input"
-          type="url"
           value="https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app"
-        />
-        <button class="whiteBtn" onclick="saveAndCheckLinks()">
+        /><button class="whiteBtn" onclick="saveAndCheckLinks()">
           Save and start checking
         </button>
         <p
@@ -1000,9 +1019,20 @@
         ></p>
       </div>
     </div>
+
     <script>
+      // Hardcoded links
+      const HARDCODED = {
+        awsUrl:
+          "http://bookstore-iliyas-2026.s3-website.ap-south-1.amazonaws.com/",
+        azureUrl: "",
+        gcpUrl: "",
+        fbUrl:
+          "https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app",
+      };
+      // Clock
       setInterval(() => {
-        document.getElementById("clock").innerText =
+        clock.innerText =
           new Date().toLocaleDateString("en-GB", {
             day: "numeric",
             month: "short",
@@ -1014,24 +1044,7 @@
             minute: "2-digit",
           });
       }, 1000);
-      let TASK_TO_CLOUD = {
-        browse: "AWS",
-        checkout: "AWS",
-        login: "AZURE",
-        cart: "AZURE",
-        live: "GCP",
-        rating: "GCP",
-        reco: "GCP",
-      };
-      let TASK_COST = {
-        browse: "₹0.001",
-        checkout: "₹0.001",
-        login: "₹0.000",
-        cart: "₹0.000",
-        live: "₹0.000",
-        rating: "₹0.000",
-        reco: "₹0.000",
-      };
+      // Price table: browse AWS cheapest, then GCP, then Azure
       let P = {
         browse: { AWS: 0.001, AZURE: 0.004, GCP: 0.003 },
         login: { AWS: 0.02, AZURE: 0, GCP: 0.01 },
@@ -1041,23 +1054,23 @@
         reco: { AWS: 0.02, AZURE: 0.015, GCP: 0 },
         checkout: { AWS: 0.001, AZURE: 0.004, GCP: 0.003 },
       };
-      let LABEL = { AWS: "AWS", AZURE: "Azure", GCP: "GCP" };
-      let downClouds = new Set(),
+      let LABEL = { AWS: "AWS", AZURE: "Azure", GCP: "GCP" },
+        downClouds = new Set(),
         mode = "real",
         autoDemo = false,
         demoTimer = null,
-        trafficView = "real";
-      let activity = [];
+        trafficView = "real",
+        activity = [];
       let realCounts = {
-        AWS: { browse: 0, checkout: 0 },
-        AZURE: { login: 0, cart: 0 },
-        GCP: { live: 0, rating: 0 },
-      };
-      let demoCounts = {
-        AWS: { browse: 0, checkout: 0 },
-        AZURE: { login: 0, cart: 0 },
-        GCP: { live: 0, rating: 0 },
-      };
+          AWS: { browse: 0, checkout: 0 },
+          AZURE: { login: 0, cart: 0 },
+          GCP: { live: 0, rating: 0 },
+        },
+        demoCounts = {
+          AWS: { browse: 0, checkout: 0 },
+          AZURE: { login: 0, cart: 0 },
+          GCP: { live: 0, rating: 0 },
+        };
       let myCurrentServer = null,
         myCurrentTask = null,
         hasActivity = false,
@@ -1065,6 +1078,8 @@
         healthTimer = null,
         isExpired = false,
         activeClientCount = 0;
+      let manualUntil = 0; // Preview client protected 10 seconds
+      // Sidebar
       function setActiveMenu(id) {
         document
           .querySelectorAll("#sideMenu a[data-target]")
@@ -1072,17 +1087,16 @@
             a.classList.toggle("active", a.dataset.target === id),
           );
       }
-      function goTo(e, id, el) {
+      function goTo(e, id) {
         e.preventDefault();
         setActiveMenu(id);
         if (id === "topSection") {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
-        let t = document.getElementById(id);
-        if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
       }
-      let spySections = [
+      let spy = [
         "topSection",
         "topologyCard",
         "liveTrafficCard",
@@ -1090,27 +1104,28 @@
         "costAnalysisSection",
         "setupSection",
       ];
-      function updateScrollSpy() {
-        let current = "topSection",
-          scrollPos = window.scrollY + 180;
-        spySections.forEach((id) => {
-          let el = document.getElementById(id);
-          if (!el) return;
-          let top =
-            id === "topSection"
-              ? 0
-              : el.getBoundingClientRect().top + window.scrollY;
-          if (scrollPos >= top) current = id;
-        });
-        if (
-          window.innerHeight + window.scrollY >=
-          document.body.offsetHeight - 60
-        )
-          current = "setupSection";
-        setActiveMenu(current);
-      }
-      window.addEventListener("scroll", updateScrollSpy, { passive: true });
-      window.addEventListener("resize", updateScrollSpy);
+      addEventListener(
+        "scroll",
+        () => {
+          let cur = "topSection",
+            p = scrollY + 180;
+          spy.forEach((id) => {
+            let el = document.getElementById(id);
+            if (
+              el &&
+              (id === "topSection"
+                ? 0
+                : el.getBoundingClientRect().top + scrollY) <= p
+            )
+              cur = id;
+          });
+          if (innerHeight + scrollY >= document.body.offsetHeight - 60)
+            cur = "setupSection";
+          setActiveMenu(cur);
+        },
+        { passive: true },
+      );
+      // Helpers
       function totalOf(o, c) {
         return Object.values(o[c]).reduce((a, b) => a + b, 0);
       }
@@ -1127,101 +1142,108 @@
       function breakdownText(c) {
         let p = [];
         for (let k in realCounts[c])
-          if (realCounts[c][k] > 0) p.push(k + " task: " + realCounts[c][k]);
+          if (realCounts[c][k]) p.push(k + ": " + realCounts[c][k]);
         if (mode === "demo")
           for (let k in demoCounts[c])
-            if (demoCounts[c][k] > 0)
-              p.push(k + " task: " + demoCounts[c][k] + " DEMO");
-        return p.length ? p.join(" · ") : "No requests yet";
+            if (demoCounts[c][k]) p.push(k + ": " + demoCounts[c][k] + " DEMO");
+        return p.join(" · ") || "No requests yet";
       }
-      function cheapestHealthy(task) {
+      // Smart Router: cheapest healthy cloud
+      function cheapestHealthy(t) {
         let h = ["AWS", "AZURE", "GCP"].filter((c) => !downClouds.has(c));
-        if (!h.length) return "-";
-        h.sort((a, b) => P[task][a] - P[task][b]);
-        return h[0];
+        return h.length ? h.sort((a, b) => P[t][a] - P[t][b])[0] : "-";
+      }
+      // NEW: Rebalance all clients to best cheapest healthy cloud
+      // Used on failover AND on restore, so client returns to best cloud
+      function rebalanceToBestCloud() {
+        // Collect all real tasks from all clouds
+        let allReal = {},
+          allDemo = {};
+        ["AWS", "AZURE", "GCP"].forEach((c) => {
+          for (let task in realCounts[c])
+            allReal[task] = (allReal[task] || 0) + realCounts[c][task];
+          for (let task in demoCounts[c])
+            allDemo[task] = (allDemo[task] || 0) + demoCounts[c][task];
+        });
+        // Clear all counts
+        realCounts = {
+          AWS: { browse: 0, checkout: 0 },
+          AZURE: { login: 0, cart: 0 },
+          GCP: { live: 0, rating: 0 },
+        };
+        demoCounts = {
+          AWS: { browse: 0, checkout: 0 },
+          AZURE: { login: 0, cart: 0 },
+          GCP: { live: 0, rating: 0 },
+        };
+        // Place each task on its cheapest healthy cloud now
+        for (let task in allReal)
+          for (let n = 0; n < allReal[task]; n++) {
+            let t = cheapestHealthy(task);
+            if (t !== "-") realCounts[t][task] = (realCounts[t][task] || 0) + 1;
+          }
+        for (let task in allDemo)
+          for (let n = 0; n < allDemo[task]; n++) {
+            let t = cheapestHealthy(task);
+            if (t !== "-") demoCounts[t][task] = (demoCounts[t][task] || 0) + 1;
+          }
+        // Update last action server
+        if (myCurrentTask) myCurrentServer = cheapestHealthy(myCurrentTask);
       }
       function updateTopology() {
-        let rows = "";
-        for (let task in P) {
-          let s = cheapestHealthy(task);
-          rows += `<tr><td>${task}</td><td>₹${P[task].AWS}</td><td>₹${P[task].AZURE}</td><td>₹${P[task].GCP}</td><td><b style="color:#fff">${LABEL[s] || s}</b></td></tr>`;
-        }
-        document.getElementById("routingTable").innerHTML = rows;
-        let set = (id, v) => {
-          let e = document.getElementById(id);
-          if (e) e.innerText = v;
-        };
-        set("specAwsReq", downClouds.has("AWS") ? 0 : displayTotal("AWS"));
-        set(
-          "specAzureReq",
-          downClouds.has("AZURE") ? 0 : displayTotal("AZURE"),
-        );
-        set("specGcpReq", downClouds.has("GCP") ? 0 : displayTotal("GCP"));
-        set("specAwsMs", downClouds.has("AWS") ? "DOWN" : "28 ms");
-        set("specAzureMs", downClouds.has("AZURE") ? "DOWN" : "18 ms");
-        set("specGcpMs", downClouds.has("GCP") ? "DOWN" : "18 ms");
+        routingTable.innerHTML = Object.keys(P)
+          .map(
+            (t) =>
+              `<tr><td>${t}</td><td>₹${P[t].AWS}</td><td>₹${P[t].AZURE}</td><td>₹${P[t].GCP}</td><td><b style="color:#fff">${LABEL[cheapestHealthy(t)]}</b></td></tr>`,
+          )
+          .join("");
+        specAwsReq.innerText = downClouds.has("AWS") ? 0 : displayTotal("AWS");
+        specAzureReq.innerText = downClouds.has("AZURE")
+          ? 0
+          : displayTotal("AZURE");
+        specGcpReq.innerText = downClouds.has("GCP") ? 0 : displayTotal("GCP");
+        specAwsMs.innerText = downClouds.has("AWS") ? "DOWN" : "28 ms";
+        specAzureMs.innerText = downClouds.has("AZURE") ? "DOWN" : "18 ms";
+        specGcpMs.innerText = downClouds.has("GCP") ? "DOWN" : "18 ms";
       }
       function updateFailoverSection() {
-        let pill = document.getElementById("failoverPill"),
-          log = document.getElementById("failoverSectionLog");
-        if (downClouds.size === 0) {
-          pill.innerText = "All systems operational";
-          pill.style.borderColor = "#16a34a";
-          pill.style.color = "#4ade80";
-          pill.style.background = "rgba(22,163,74,.12)";
-          log.innerText = "";
-        } else {
-          let d = [...downClouds].map((c) => LABEL[c]).join(" + ");
-          pill.innerText = d + " outage simulated";
-          pill.style.borderColor = "#dc2626";
-          pill.style.color = "#f87171";
-          pill.style.background = "rgba(220,38,38,.12)";
-          log.innerText =
-            d +
-            " removed from routing. Next cheapest healthy cloud takes the task.";
-        }
-        ["AWS", "AZURE", "GCP"].forEach((c) => {
-          let b = document.getElementById("btnOutage" + c);
-          if (b)
-            b.innerText = downClouds.has(c)
-              ? "Restore " + LABEL[c]
-              : "Simulate " + LABEL[c] + " outage";
-        });
-        let top = document.getElementById("modePill");
-        if (top && mode === "real")
-          top.innerText =
-            downClouds.size === 0
-              ? "All systems operational"
-              : [...downClouds].map((c) => LABEL[c]).join(" + ") +
-                " outage simulated";
+        let d = [...downClouds].map((c) => LABEL[c]).join(" + ");
+        failoverPill.innerText = d
+          ? d + " outage simulated"
+          : "All systems operational";
+        failoverSectionLog.innerText = d
+          ? d + " down. Client shifted to cheapest healthy."
+          : "All restored. Client returned to best cloud.";
+        ["AWS", "AZURE", "GCP"].forEach(
+          (c) =>
+            (document.getElementById("btnOutage" + c).innerText =
+              downClouds.has(c)
+                ? "Restore " + LABEL[c]
+                : "Simulate " + LABEL[c] + " outage"),
+        );
+        if (mode === "real")
+          modePill.innerText = d
+            ? d + " outage simulated"
+            : "All systems operational";
       }
       function updateCostAnalysis() {
-        let single = +document.getElementById("costSingle").value || 0,
-          multi =
-            (+document.getElementById("costAws").value || 0) +
-            (+document.getElementById("costAzure").value || 0) +
-            (+document.getElementById("costGcp").value || 0);
-        let saving = single ? Math.round(((single - multi) / single) * 100) : 0;
-        document.getElementById("costSummary").innerText =
-          "Multi-cloud total: ₹" +
-          multi +
-          " · Single cloud: ₹" +
-          single +
-          " · Save " +
-          saving +
-          "% per month (₹" +
-          (single - multi) +
-          ")";
-        let boxes = document.querySelectorAll("#costCard .costBox b");
-        if (boxes[0]) boxes[0].innerText = "₹" + single;
-        if (boxes[1]) boxes[1].innerText = "₹" + multi;
-        let sb = document.querySelector("#costCard .save");
-        if (sb) sb.innerText = "Save " + saving + "% per month";
+        let s = +costSingle.value || 0,
+          m =
+            (+costAws.value || 0) +
+            (+costAzure.value || 0) +
+            (+costGcp.value || 0);
+        costSummary.innerText = `Multi: ₹${m} · Single: ₹${s} · Save ${s ? Math.round(((s - m) / s) * 100) : 0}%`;
       }
+      // Scale to zero after 10 seconds
       function expireIfOffline() {
-        if (activeClientCount > 0) return;
-        if (!lastVisitorTime || isExpired) return;
-        if (Date.now() - lastVisitorTime < 10000) return;
+        if (
+          activeClientCount ||
+          Date.now() < manualUntil ||
+          !lastVisitorTime ||
+          isExpired ||
+          Date.now() - lastVisitorTime < 10000
+        )
+          return;
         isExpired = true;
         hasActivity = false;
         realCounts = {
@@ -1229,93 +1251,52 @@
           AZURE: { login: 0, cart: 0 },
           GCP: { live: 0, rating: 0 },
         };
-        if (mode !== "demo" || !autoDemo)
-          demoCounts = {
-            AWS: { browse: 0, checkout: 0 },
-            AZURE: { login: 0, cart: 0 },
-            GCP: { live: 0, rating: 0 },
-          };
         renderAll();
       }
       function updateScaleToZero() {
         expireIfOffline();
-        let secondsSince = lastVisitorTime
-          ? Math.floor((Date.now() - lastVisitorTime) / 1000)
-          : 999;
-        let isOnline =
-          activeClientCount > 0 ||
-          (lastVisitorTime > 0 && secondsSince < 10 && !isExpired);
-        let visitors = isOnline
-          ? mode === "demo"
-            ? Math.max(activeClientCount, displayAll())
-            : activeClientCount
-          : 0;
-        let instances = visitors > 0 ? Math.ceil(visitors / 10) : 0;
-        document.getElementById("scaleVisitors").innerText = visitors;
-        document.getElementById("scaleCompute").innerText =
-          instances === 0
-            ? "Sleeping (scaled to zero), ₹0"
-            : instances +
-              " instance" +
-              (instances > 1 ? "s" : "") +
-              " running, ₹" +
-              (instances * 1.1).toFixed(1) +
-              " per hour";
-        let timer = document.getElementById("scaleTimer");
-        if (timer) {
-          if (activeClientCount > 0)
-            timer.innerText =
-              activeClientCount + " client(s) online. Server running.";
-          else if (isOnline)
-            timer.innerText =
-              "Client online. Dashboard + server will become zero in " +
-              (10 - secondsSince) +
-              " seconds if offline.";
-          else if (lastVisitorTime > 0)
-            timer.innerText =
-              "Client offline. Dashboard count 0. Server scaled to zero.";
-          else timer.innerText = "No client yet. Server is sleeping.";
-        }
-        document.getElementById("activeUsers").innerText = visitors;
-        let ga = document.getElementById("gaLiveUsers");
-        if (ga) ga.innerText = visitors;
+        let on = activeClientCount > 0 || Date.now() < manualUntil,
+          v = on ? Math.max(activeClientCount, displayAll(), 1) : 0,
+          i = v ? Math.ceil(v / 10) : 0;
+        scaleVisitors.innerText = v;
+        activeUsers.innerText = v;
+        gaLiveUsers.innerText = v;
+        scaleCompute.innerText = i
+          ? i + " instance(s), ₹" + (i * 1.1).toFixed(1) + "/hr"
+          : "Sleeping (scaled to zero), ₹0";
+        scaleTimer.innerText = activeClientCount
+          ? activeClientCount + " client(s) online."
+          : Date.now() < manualUntil
+            ? "Preview client active. Will become zero in " +
+              Math.ceil((manualUntil - Date.now()) / 1000) +
+              "s"
+            : "No client. Scaled to zero.";
       }
       setInterval(updateScaleToZero, 1000);
-      let PAPER_DATA = {
-        cost: {
-          values: [18, 12, 15, 10],
-          labels: ["AWS", "Azure", "GCP", "Multi"],
-        },
-        response: {
-          values: [22, 16, 19, 28],
-          labels: ["AWS", "Azure", "GCP", "Multi"],
-        },
-        availability: {
-          values: [99, 98, 99, 100],
-          labels: ["AWS", "Azure", "GCP", "Multi"],
-        },
-        latency: {
-          values: [14, 11, 17, 24],
-          labels: ["AWS", "Azure", "GCP", "Multi"],
-        },
+      let PAPER = {
+        cost: [18, 12, 15, 10],
+        response: [22, 16, 19, 28],
+        availability: [99, 98, 99, 100],
+        latency: [14, 11, 17, 24],
       };
       function updatePaperChart() {
-        let d = PAPER_DATA[document.getElementById("paperDataSelect").value],
-          max = Math.max(...d.values),
-          colors = ["#f59e0b", "#3b82f6", "#22c55e", "#a855f7"];
-        document.getElementById("paperChart").innerHTML = d.values
+        let v = PAPER[paperDataSelect.value],
+          max = Math.max(...v),
+          c = ["#f59e0b", "#3b82f6", "#22c55e", "#a855f7"];
+        paperChart.innerHTML = v
           .map(
-            (v, i) =>
-              `<div style="flex:1;text-align:center"><div style="font-size:13px;margin-bottom:6px">${v}</div><div style="height:${Math.max(12, (v / max) * 130)}px;background:${colors[i]};border-radius:6px 6px 0 0"></div></div>`,
+            (x, i) =>
+              `<div style="flex:1;text-align:center"><div>${x}</div><div style="height:${(x / max) * 130}px;background:${c[i]};border-radius:6px 6px 0 0"></div></div>`,
           )
           .join("");
-        document.getElementById("paperLabels").innerHTML = d.labels
+        paperLabels.innerHTML = ["AWS", "Azure", "GCP", "Multi"]
           .map(
             (l) =>
               `<div style="flex:1;text-align:center" class="small">${l}</div>`,
           )
           .join("");
       }
+      // Render UI
       function renderAll() {
         let map = {
           AWS: [
@@ -1346,152 +1327,98 @@
             "25 ms",
           ],
         };
-        for (let cloud in map) {
-          let [countId, breakId, tagId, cardId, badgeId, msId, ms] = map[cloud];
-          let down = downClouds.has(cloud);
-          document.getElementById(countId).innerText = down
-            ? 0
-            : displayTotal(cloud);
-          document.getElementById(breakId).innerText = down
-            ? "Server DOWN - 0 requests"
-            : breakdownText(cloud);
-          document.getElementById(tagId).style.display =
-            mode === "demo" && totalOf(demoCounts, cloud) > 0
+        for (let cl in map) {
+          let [a, b, t, card, badge, ms, msv] = map[cl],
+            down = downClouds.has(cl);
+          document.getElementById(a).innerText = down ? 0 : displayTotal(cl);
+          document.getElementById(b).innerText = down
+            ? "Server DOWN - shifted"
+            : breakdownText(cl);
+          document.getElementById(t).style.display =
+            mode === "demo" && totalOf(demoCounts, cl)
               ? "inline-block"
               : "none";
-          document.getElementById(cardId).classList.toggle("down", down);
-          let badge = document.getElementById(badgeId);
-          badge.className = down ? "offline" : "online";
-          badge.innerText = down ? "Offline" : "Online";
-          document.getElementById(msId).innerText = down ? "DOWN" : ms;
+          document.getElementById(card).classList.toggle("down", down);
+          let bd = document.getElementById(badge);
+          bd.className = down ? "offline" : "online";
+          bd.innerText = down ? "Offline" : "Online";
+          document.getElementById(ms).innerText = down ? "DOWN" : msv;
         }
         let a = downClouds.has("AWS") ? 0 : displayTotal("AWS"),
           z = downClouds.has("AZURE") ? 0 : displayTotal("AZURE"),
           g = downClouds.has("GCP") ? 0 : displayTotal("GCP"),
-          healthy = a + z + g;
-        let aPct = healthy ? Math.round((a / healthy) * 100) : 0,
-          zPct = healthy ? Math.round((z / healthy) * 100) : 0,
-          gPct = healthy ? 100 - aPct - zPct : 0;
-        if (downClouds.has("AWS")) aPct = 0;
-        if (downClouds.has("AZURE")) zPct = 0;
-        if (downClouds.has("GCP")) gPct = 0;
-        awsPct.innerText = aPct + "%";
-        azurePct.innerText = zPct + "%";
-        gcpPct.innerText = gPct + "%";
+          h = a + z + g,
+          ap = h ? Math.round((a / h) * 100) : 0,
+          zp = h ? Math.round((z / h) * 100) : 0,
+          gp = h ? 100 - ap - zp : 0;
+        awsPct.innerText = ap + "%";
+        azurePct.innerText = zp + "%";
+        gcpPct.innerText = gp + "%";
         legendAWS.classList.toggle("down", downClouds.has("AWS"));
         legendAzure.classList.toggle("down", downClouds.has("AZURE"));
         legendGCP.classList.toggle("down", downClouds.has("GCP"));
-        let pie = document.getElementById("pieChart");
-        if (!healthy) pie.style.background = "#1e2a4a";
-        else if (downClouds.size === 0)
-          pie.style.background = `conic-gradient(#f59e0b 0 ${aPct}%,#3b82f6 ${aPct}% ${aPct + zPct}%,#22c55e ${aPct + zPct}% 100%)`;
-        else if (downClouds.has("AWS") && downClouds.size === 1)
-          pie.style.background = `conic-gradient(#3b82f6 0 ${zPct}%,#22c55e ${zPct}% 100%)`;
-        else if (downClouds.has("AZURE") && downClouds.size === 1)
-          pie.style.background = `conic-gradient(#f59e0b 0 ${aPct}%,#22c55e ${aPct}% 100%)`;
-        else if (downClouds.has("GCP") && downClouds.size === 1)
-          pie.style.background = `conic-gradient(#f59e0b 0 ${aPct}%,#3b82f6 ${aPct}% 100%)`;
-        else
-          pie.style.background = !downClouds.has("AWS")
-            ? "#f59e0b"
-            : !downClouds.has("AZURE")
-              ? "#3b82f6"
-              : "#22c55e";
+        pieChart.style.background = !h
+          ? "#1e2a4a"
+          : `conic-gradient(#f59e0b 0 ${ap}%,#3b82f6 ${ap}% ${ap + zp}%,#22c55e ${ap + zp}% 100%)`;
         pieNote.innerText =
-          isExpired && activeClientCount === 0
-            ? "Client offline. Scaled to zero. No live requests."
-            : !hasActivity && mode === "real"
-              ? "No store activity yet. Use the Book Store or generate demo requests."
-              : "Total: " +
-                displayAll() +
-                " request(s) · Active clients: " +
-                activeClientCount +
-                " · " +
-                (mode === "demo"
-                  ? "DEMO MODE - Real + Fake"
-                  : "REAL MODE - Book Store activity only");
-        metricAws.innerText = downClouds.has("AWS") ? 0 : displayTotal("AWS");
-        metricAzure.innerText = downClouds.has("AZURE")
-          ? 0
-          : displayTotal("AZURE");
-        metricGcp.innerText = downClouds.has("GCP") ? 0 : displayTotal("GCP");
+          !hasActivity && mode === "real"
+            ? "No store activity yet."
+            : "Total: " + displayAll();
+        metricAws.innerText = a;
+        metricAzure.innerText = z;
+        metricGcp.innerText = g;
         modeText.innerText = mode.toUpperCase();
-        previewTask.innerText =
-          isExpired && activeClientCount === 0
-            ? "Client offline - scaled to zero"
-            : myCurrentTask
-              ? myCurrentTask + " → " + myCurrentServer
-              : "No store activity yet";
-        let filtered = [...activity]
+        previewTask.innerText = myCurrentTask
+          ? myCurrentTask + " → " + myCurrentServer
+          : "No store activity yet";
+        let f = [...activity]
           .reverse()
-          .filter((x) =>
-            trafficView === "real"
-              ? x.type === "Manual" || x.type === "Real"
-              : trafficView === "demo"
-                ? x.type === "Demo"
-                : true,
+          .filter(
+            (x) =>
+              trafficView === "all" ||
+              (trafficView === "demo" ? x.type === "Demo" : x.type !== "Demo"),
           );
-        let h = filtered
+        activityLog.innerHTML = f
           .slice(0, 60)
           .map(
             (x) =>
-              `<tr><td>${x.time}</td><td>${x.task}</td><td>${LABEL[x.server] || x.server}</td><td>${x.type}</td></tr>`,
+              `<tr><td>${x.time}</td><td>${x.task}</td><td>${LABEL[x.server]}</td><td>${x.type}</td></tr>`,
           )
           .join("");
-        document.getElementById("activityLog").innerHTML = h;
-        trafficEmpty.style.display = h ? "none" : "block";
+        trafficEmpty.style.display = f.length ? "none" : "block";
         updateTopology();
         updateFailoverSection();
         updateCostAnalysis();
-        let visitors =
-          activeClientCount > 0
-            ? mode === "demo"
-              ? Math.max(activeClientCount, displayAll())
-              : activeClientCount
-            : !isExpired &&
-                lastVisitorTime &&
-                Date.now() - lastVisitorTime < 10000
-              ? mode === "demo"
-                ? Math.max(activeClientCount, displayAll())
-                : activeClientCount
-              : 0;
-        document.getElementById("activeUsers").innerText = visitors;
-        document.getElementById("scaleVisitors").innerText = visitors;
-        let ga = document.getElementById("gaLiveUsers");
-        if (ga) ga.innerText = visitors;
       }
+      // Preview click
       function manualAction(task) {
-        let server = cheapestHealthy(task);
-        if (server === "-") {
-          alert("All clouds DOWN");
-          return;
-        }
+        let s = cheapestHealthy(task);
+        if (s === "-") return alert("All clouds DOWN");
         lastVisitorTime = Date.now();
+        manualUntil = Date.now() + 10000;
         isExpired = false;
-        if (activeClientCount === 0) {
+        if (!activeClientCount) {
           realCounts = {
             AWS: { browse: 0, checkout: 0 },
             AZURE: { login: 0, cart: 0 },
             GCP: { live: 0, rating: 0 },
           };
-          if (!(task in realCounts[server])) realCounts[server][task] = 0;
-          realCounts[server][task] = 1;
+          realCounts[s][task] = (realCounts[s][task] || 0) + 1;
         }
-        myCurrentServer = server;
         myCurrentTask = task;
+        myCurrentServer = s;
         hasActivity = true;
         activity.push({
           time: new Date().toLocaleTimeString("en-GB"),
           task,
-          server,
-          cost: TASK_COST[task],
+          server: s,
           type: "Manual",
         });
         renderAll();
         updateScaleToZero();
       }
       function addFakeOne() {
-        let tasks = [
+        let t = [
             "browse",
             "browse",
             "live",
@@ -1499,86 +1426,54 @@
             "login",
             "rating",
             "checkout",
-            "live",
-          ],
-          t = tasks[Math.floor(Math.random() * tasks.length)],
-          server = cheapestHealthy(t);
-        if (server === "-") return;
+          ][Math.floor(Math.random() * 7)],
+          s = cheapestHealthy(t);
+        if (s === "-") return;
         lastVisitorTime = Date.now();
+        manualUntil = Date.now() + 10000;
         isExpired = false;
+        demoCounts[s][t] = (demoCounts[s][t] || 0) + 1;
+        hasActivity = true;
         activity.push({
           time: new Date().toLocaleTimeString("en-GB"),
           task: t,
-          server,
-          cost: TASK_COST[t],
+          server: s,
           type: "Demo",
         });
-        demoCounts[server][t] = (demoCounts[server][t] || 0) + 1;
-        hasActivity = true;
-        if (
-          totalOf(demoCounts, "AWS") +
-            totalOf(demoCounts, "AZURE") +
-            totalOf(demoCounts, "GCP") >
-          18
-        ) {
-          let keys = [];
-          for (let c in demoCounts)
-            for (let k in demoCounts[c])
-              if (demoCounts[c][k] > 0) keys.push([c, k]);
-          let r = keys[Math.floor(Math.random() * keys.length)];
-          demoCounts[r[0]][r[1]]--;
-        }
         renderAll();
-        updateScaleToZero();
       }
       function generateFakeBatch() {
-        if (mode !== "demo") {
-          trafficView = "demo";
-          document.getElementById("trafficView").value = "demo";
-          setMode("demo");
-        }
+        if (mode !== "demo") setMode("demo");
         for (let i = 0; i < 10; i++) addFakeOne();
-      }
-      function startDemoTimer() {
-        clearInterval(demoTimer);
-        demoTimer = setInterval(() => {
-          if (mode === "demo" && autoDemo) addFakeOne();
-        }, 2500);
       }
       function toggleAutoDemo() {
         autoDemo = !autoDemo;
-        document.getElementById("autoBtn").innerText = autoDemo
-          ? "Pause auto demo"
-          : "Resume auto demo";
+        autoBtn.innerText = autoDemo ? "Pause auto demo" : "Resume auto demo";
+        clearInterval(demoTimer);
         if (autoDemo) {
           if (mode !== "demo") setMode("demo");
-          startDemoTimer();
-        } else clearInterval(demoTimer);
+          demoTimer = setInterval(addFakeOne, 2500);
+        }
       }
       function changeTrafficView(v) {
         trafficView = v;
-        if (v === "demo") setMode("demo");
-        if (v === "real") setMode("real");
+        if (v !== "all") setMode(v);
         renderAll();
       }
       function exportCSV() {
-        let rows = [["Time", "Task", "Served by", "Type", "Cost"]];
-        [...activity]
-          .reverse()
-          .forEach((x) =>
-            rows.push([
-              x.time,
-              x.task,
-              LABEL[x.server] || x.server,
-              x.type,
-              x.cost,
-            ]),
-          );
         let a = document.createElement("a");
         a.href = URL.createObjectURL(
-          new Blob([rows.map((r) => r.join(",")).join("\n")], {
-            type: "text/csv",
-          }),
+          new Blob(
+            [
+              [
+                "Time,Task,Served by,Type",
+                ...activity.map((x) =>
+                  [x.time, x.task, LABEL[x.server], x.type].join(","),
+                ),
+              ].join("\n"),
+            ],
+            { type: "text/csv" },
+          ),
         );
         a.download = "live-traffic.csv";
         a.click();
@@ -1587,71 +1482,55 @@
         mode = m;
         btnReal.style.outline = m === "real" ? "2px solid #fff" : "none";
         btnDemo.style.outline = m === "demo" ? "2px solid #fff" : "none";
-        let pill = document.getElementById("modePill");
-        pill.innerText =
-          m === "real" ? "All systems operational" : "DEMO MODE - Real + Fake";
-        pill.className = m === "real" ? "pill" : "pill demo";
+        modePill.innerText =
+          m === "real" ? "All systems operational" : "DEMO MODE";
+        modePill.className = m === "real" ? "pill" : "pill demo";
         modeExplain.innerText =
           m === "real"
-            ? "REAL MODE: Counts change only from Book Store activity. No fake."
-            : "DEMO MODE: Total = Real + Fake demo. Fake rows labelled Demo.";
-        let tv = document.getElementById("trafficView");
-        if (tv && trafficView !== "all") {
-          tv.value = m;
+            ? "REAL MODE: Book Store activity only."
+            : "DEMO MODE: Real + Fake.";
+        if (trafficView !== "all") {
           trafficView = m;
+          document.getElementById("trafficView").value = m;
         }
+        clearInterval(demoTimer);
         if (m === "demo") {
           autoDemo = true;
-          document.getElementById("autoBtn").innerText = "Pause auto demo";
-          startDemoTimer();
-        } else clearInterval(demoTimer);
+          demoTimer = setInterval(addFakeOne, 2500);
+        }
         renderAll();
       }
-      function failCloud(cloud) {
-        if (downClouds.has(cloud)) {
-          alert(cloud + " already DOWN");
-          return;
-        }
-        if (downClouds.size >= 2) {
-          alert("Cannot fail 3rd cloud");
-          return;
-        }
-        downClouds.add(cloud);
-        let healthy = ["AWS", "AZURE", "GCP"].filter((c) => !downClouds.has(c));
-        if (mode === "demo") {
-          let moved = { ...demoCounts[cloud] };
-          for (let k in demoCounts[cloud]) demoCounts[cloud][k] = 0;
-          let i = 0;
-          for (let task in moved)
-            for (let n = 0; n < moved[task]; n++) {
-              let tgt = healthy[i++ % healthy.length];
-              demoCounts[tgt][task] = (demoCounts[tgt][task] || 0) + 1;
-            }
-        }
+      // FAILOVER: mark down, then rebalance to cheapest healthy
+      function failCloud(c) {
+        if (downClouds.has(c) || downClouds.size >= 2)
+          return alert("Cannot fail");
+        downClouds.add(c);
+        rebalanceToBestCloud(); // shifts AWS browse -> GCP
         failoverLog.innerText =
-          cloud +
-          " DOWN - Removed from pie - Traffic moved to " +
-          healthy.join(" + ");
-        pollPresence();
+          c + " DOWN - client shifted to cheapest healthy cloud";
         renderAll();
+        updateScaleToZero();
       }
-      function toggleOutage(cloud) {
-        if (downClouds.has(cloud)) {
-          downClouds.delete(cloud);
-          failoverLog.innerText = downClouds.size
-            ? [...downClouds].join(" + ") + " DOWN"
-            : "System healthy - All 3 in pie";
-          pollPresence();
+      // RESTORE single cloud: mark up, then rebalance back to best
+      function toggleOutage(c) {
+        if (downClouds.has(c)) {
+          downClouds.delete(c);
+          rebalanceToBestCloud(); // shifts GCP browse -> back to AWS
+          failoverLog.innerText =
+            LABEL[c] + " restored - client returned to best cloud";
           renderAll();
+          updateScaleToZero();
           return;
         }
-        failCloud(cloud);
+        failCloud(c);
       }
+      // RESTORE ALL: clear down list, rebalance back to best
       function restoreAll() {
         downClouds.clear();
-        failoverLog.innerText = "System healthy - All 3 in pie";
-        pollPresence();
+        rebalanceToBestCloud(); // all tasks return to their best cloud
+        failoverLog.innerText = "All restored - client returned to best cloud";
         renderAll();
+        updateScaleToZero();
       }
       function clearLog() {
         activity = [];
@@ -1666,63 +1545,40 @@
         downClouds.clear();
         activity = [];
         hasActivity = false;
-        myCurrentServer = null;
         myCurrentTask = null;
         lastVisitorTime = 0;
-        isExpired = false;
-        demoCounts = {
-          AWS: { browse: 0, checkout: 0 },
-          AZURE: { login: 0, cart: 0 },
-          GCP: { live: 0, rating: 0 },
-        };
-        trafficView = "real";
-        document.getElementById("trafficView").value = "real";
+        manualUntil = 0;
+        clearLog();
         setMode("real");
-        pollPresence();
-        updateScaleToZero();
       }
       function loadSavedLinks() {
-        ["awsUrl", "azureUrl", "gcpUrl"].forEach(
-          (id) =>
-            (document.getElementById(id).value =
-              localStorage.getItem(id) || ""),
-        );
-        document.getElementById("fbUrl").value =
-          localStorage.getItem("fbUrl") ||
-          "https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app";
+        ["awsUrl", "azureUrl", "gcpUrl", "fbUrl"].forEach((id) => {
+          let el = document.getElementById(id);
+          el.value = localStorage.getItem(id) || HARDCODED[id];
+          localStorage.setItem(id, el.value);
+        });
       }
-      async function checkOneLink(name, url) {
-        if (!url) return name + ": demo mode (blank)";
-        if (location.protocol === "https:" && url.startsWith("http://"))
-          return (
-            name +
-            ": blocked - browser blocks http:// check from https:// page. Open dashboard from laptop or AWS link."
-          );
+      async function checkOne(n, u) {
+        if (!u) return n + ": demo (blank)";
+        if (location.protocol === "https:" && u.startsWith("http://"))
+          return n + ": blocked http from https";
         let s = Date.now();
         try {
-          await fetch(url, { mode: "no-cors", cache: "no-store" });
-          return name + ": Online · " + (Date.now() - s) + " ms · " + url;
-        } catch (e) {
-          return name + ": Check failed / offline · " + url;
+          await fetch(u, { mode: "no-cors", cache: "no-store" });
+          return n + ": Online " + (Date.now() - s) + "ms";
+        } catch {
+          return n + ": Offline";
         }
       }
       async function runHealthChecks() {
-        let aws = awsUrl.value.trim(),
-          azure = azureUrl.value.trim(),
-          gcp = gcpUrl.value.trim(),
-          fb = fbUrl.value.trim();
-        if (!aws && !azure && !gcp && !fb) {
-          checkResult.innerHTML = "Demo mode: All links blank.";
-          return;
-        }
-        checkResult.innerText = "Checking every 5 seconds...";
-        let lines = await Promise.all([
-          checkOneLink("AWS", aws),
-          checkOneLink("Azure", azure),
-          checkOneLink("GCP", gcp),
-          checkOneLink("Firebase", fb),
-        ]);
-        checkResult.innerHTML = lines.join("<br>");
+        checkResult.innerHTML = (
+          await Promise.all([
+            checkOne("AWS", awsUrl.value),
+            checkOne("Azure", azureUrl.value),
+            checkOne("GCP", gcpUrl.value),
+            checkOne("Firebase", fbUrl.value),
+          ])
+        ).join("<br>");
       }
       function saveAndCheckLinks() {
         ["awsUrl", "azureUrl", "gcpUrl", "fbUrl"].forEach((id) =>
@@ -1731,96 +1587,80 @@
         runHealthChecks();
         clearInterval(healthTimer);
         healthTimer = setInterval(runHealthChecks, 5000);
-        alert("Saved. Health checking started - every 5 seconds.");
       }
-      /* FIREBASE LIVE + MULTI-CLIENT */
-      let FB =
-        "https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app";
-      let lastFirebaseKey = "",
-        firstFirebaseLoad = true;
+      // Firebase polling
+      let FB = HARDCODED.fbUrl,
+        lastKey = "",
+        first = true;
       async function pollFirebase() {
         try {
-          let res = await fetch(FB + "/events.json", { cache: "no-store" });
-          let data = await res.json();
-          if (!data || data.error) return;
-          let keys = Object.keys(data).sort(
-            (a, b) => (data[a].ts || 0) - (data[b].ts || 0),
-          );
-          let latestKey = keys[keys.length - 1],
-            latest = data[latestKey];
-          if (!latest || !latest.task) return;
-          if (firstFirebaseLoad) {
-            firstFirebaseLoad = false;
-            lastFirebaseKey = latestKey;
+          let d = await (
+            await fetch(FB + "/events.json", { cache: "no-store" })
+          ).json();
+          if (!d) return;
+          let k = Object.keys(d).sort(
+              (a, b) => (d[a].ts || 0) - (d[b].ts || 0),
+            ),
+            lk = k[k.length - 1];
+          if (first) {
+            first = false;
+            lastKey = lk;
             return;
           }
-          if (latestKey === lastFirebaseKey) return;
-          lastFirebaseKey = latestKey;
-          let server = cheapestHealthy(latest.task);
-          if (server === "-") return;
+          if (lk === lastKey || !d[lk]?.task) return;
+          lastKey = lk;
           activity.push({
-            time: latest.time || new Date().toLocaleTimeString("en-GB"),
-            task: latest.task,
-            server: server,
-            cost: TASK_COST[latest.task] || "₹0.000",
+            time: d[lk].time || "",
+            task: d[lk].task,
+            server: cheapestHealthy(d[lk].task),
             type: "Real",
           });
           renderAll();
-        } catch (e) {
-          console.log("Firebase poll error", e);
-        }
+        } catch {}
       }
       async function pollPresence() {
         try {
-          let res = await fetch(FB + "/presence.json", { cache: "no-store" });
-          let data = await res.json();
-          let now = Date.now();
-          let clients = data
-            ? Object.values(data).filter((c) => c && c.ts && now - c.ts < 10000)
-            : [];
-          activeClientCount = clients.length;
-          let status = document.getElementById("firebaseStatus");
-          if (activeClientCount > 0) {
+          let d = await (
+              await fetch(FB + "/presence.json", { cache: "no-store" })
+            ).json(),
+            now = Date.now(),
+            cl = d
+              ? Object.values(d).filter((c) => c?.ts && now - c.ts < 10000)
+              : [];
+          activeClientCount = cl.length;
+          // Protect preview client, do not clear shifted/returned client
+          if (activeClientCount === 0 && Date.now() < manualUntil) {
+            firebaseStatus.innerText =
+              "Firebase live: connected · Preview client active";
+            renderAll();
+            updateScaleToZero();
+            return;
+          }
+          realCounts = {
+            AWS: { browse: 0, checkout: 0 },
+            AZURE: { login: 0, cart: 0 },
+            GCP: { live: 0, rating: 0 },
+          };
+          // Real clients auto shift and auto return because cheapestHealthy changes with downClouds
+          if (cl.length) {
             lastVisitorTime = now;
             isExpired = false;
             hasActivity = true;
-            realCounts = {
-              AWS: { browse: 0, checkout: 0 },
-              AZURE: { login: 0, cart: 0 },
-              GCP: { live: 0, rating: 0 },
-            };
-            clients.forEach((c) => {
-              let task = c.task || "live";
-              let server = cheapestHealthy(task);
-              if (server === "-") return;
-              if (!(task in realCounts[server])) realCounts[server][task] = 0;
-              realCounts[server][task]++;
+            cl.forEach((c) => {
+              let s = cheapestHealthy(c.task || "live");
+              if (s !== "-")
+                realCounts[s][c.task || "live"] =
+                  (realCounts[s][c.task || "live"] || 0) + 1;
             });
-            let last = clients[clients.length - 1];
-            myCurrentTask = last.task;
-            myCurrentServer = cheapestHealthy(last.task);
-            if (status)
-              status.innerText =
-                "Firebase live: connected · Active clients " +
-                activeClientCount;
-          } else {
-            if (hasActivity) isExpired = true;
-            realCounts = {
-              AWS: { browse: 0, checkout: 0 },
-              AZURE: { login: 0, cart: 0 },
-              GCP: { live: 0, rating: 0 },
-            };
-            if (status)
-              status.innerText =
-                "Firebase live: connected · Active clients 0 · waiting for Book Store visitor...";
+            myCurrentTask = cl[cl.length - 1].task;
+            myCurrentServer = cheapestHealthy(myCurrentTask);
           }
+          firebaseStatus.innerText =
+            "Firebase live: connected · Active clients " + activeClientCount;
           renderAll();
           updateScaleToZero();
-        } catch (e) {
-          let status = document.getElementById("firebaseStatus");
-          if (status)
-            status.innerText = "Firebase error: check rules / internet";
-          console.log("Presence poll error", e);
+        } catch {
+          firebaseStatus.innerText = "Firebase error";
         }
       }
       setInterval(pollFirebase, 2000);
@@ -1828,8 +1668,6 @@
       loadSavedLinks();
       updatePaperChart();
       renderAll();
-      updateScrollSpy();
-      updateScaleToZero();
       pollFirebase();
       pollPresence();
     </script>

@@ -1,673 +1,226 @@
 <!doctype html>
+<!-- ===================================================== -->
+<!-- FILE: index.html                                      -->
+<!-- PURPOSE: Multi-Cloud Platform Home Page               -->
+<!-- Shows hero, stats, modules, connected clouds,         -->
+<!-- architecture flow, demo project Book Store            -->
+<!-- ===================================================== -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Multi-Cloud Platform</title>
+
+    <!-- ================= CSS START ================= -->
     <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-      body {
-        font-family: Inter, system-ui, Arial, sans-serif;
-        background: #050b1d;
-        color: #e5e7eb;
-        display: flex;
-        min-height: 100vh;
-        overflow-x: hidden;
-      }
-      body:before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        background:
-          radial-gradient(
-            700px 380px at 75% -5%,
-            rgba(37, 99, 235, 0.35),
-            transparent 60%
-          ),
-          radial-gradient(
-            600px 340px at 15% 110%,
-            rgba(168, 85, 247, 0.22),
-            transparent 60%
-          );
-        pointer-events: none;
-      }
-      .sidebar {
-        width: 215px;
-        background: rgba(10, 17, 40, 0.92);
-        border-right: 1px solid #1e293b;
-        padding: 22px 14px;
-        position: fixed;
-        height: 100vh;
-        left: 0;
-        top: 0;
-        display: flex;
-        flex-direction: column;
-        z-index: 2;
-      }
-      .logo {
-        text-align: center;
-        margin-bottom: 26px;
-      }
-      .logoBox {
-        background: #0b1530;
-        border: 1px solid #1e2a4a;
-        border-radius: 16px;
-        padding: 18px 10px 14px;
-        margin-bottom: 14px;
-      }
-      .logoSvg {
-        width: 118px;
-        height: 78px;
-        display: block;
-        margin: 0 auto;
-      }
-      .logo h2 {
-        font-size: 20px;
-        color: #fff;
-        line-height: 1.25;
-      }
-      .menu a {
-        display: block;
-        padding: 11px 12px;
-        border-radius: 8px;
-        color: #cbd5e1;
-        text-decoration: none;
-        font-size: 14px;
-        margin-bottom: 4px;
-      }
-      .menu a.active {
-        background: #2563eb;
-        color: #fff;
-      }
-      .menu a:hover {
-        background: #162447;
-        color: #fff;
-      }
-      .user {
-        margin-top: auto;
-        font-size: 13px;
-      }
-      .user span {
-        color: #94a3b8;
-      }
-      .main {
-        margin-left: 215px;
-        flex: 1;
-        padding: 22px 26px;
-        position: relative;
-        z-index: 1;
-        max-width: 1280px;
-      }
-      .topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 18px;
-      }
-      .topbar i {
-        color: #cbd5e1;
-        font-size: 14px;
-      }
-      .pill {
-        border: 1px solid #16a34a;
-        color: #4ade80;
-        background: rgba(22, 163, 74, 0.12);
-        padding: 7px 15px;
-        border-radius: 20px;
-        font-size: 13px;
-      }
-      .clock {
-        font-size: 13px;
-        color: #cbd5e1;
-        margin-left: 10px;
-      }
-      .hero {
-        background: linear-gradient(
-          135deg,
-          rgba(37, 99, 235, 0.28),
-          rgba(11, 21, 48, 0.95) 55%,
-          rgba(124, 58, 237, 0.25)
-        );
-        border: 1px solid #24365f;
-        border-radius: 20px;
-        padding: 38px 36px;
-        position: relative;
-        overflow: hidden;
-      }
-      .hero:after {
-        content: "☁";
-        position: absolute;
-        right: 18px;
-        top: -38px;
-        font-size: 210px;
-        color: rgba(147, 197, 253, 0.1);
-      }
-      .badge {
-        display: inline-block;
-        background: rgba(37, 99, 235, 0.25);
-        border: 1px solid #2563eb;
-        color: #93c5fd;
-        padding: 6px 13px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.6px;
-      }
-      .hero h1 {
-        font-size: 46px;
-        color: #fff;
-        line-height: 1.12;
-        margin: 18px 0 12px;
-        max-width: 720px;
-      }
-      .hero h1 span {
-        background: linear-gradient(90deg, #38bdf8, #a855f7, #22c55e);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-      .hero p {
-        color: #cbd5e1;
-        font-size: 16px;
-        line-height: 1.65;
-        max-width: 720px;
-      }
-      .heroBtns {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-top: 26px;
-        position: relative;
-        z-index: 1;
-      }
-      .btn {
-        border: none;
-        padding: 13px 20px;
-        border-radius: 10px;
-        font-weight: 800;
-        cursor: pointer;
-        font-size: 14px;
-        text-decoration: none;
-        display: inline-block;
-        color: #fff;
-      }
-      .btn.blue {
-        background: #2563eb;
-      }
-      .btn.purple {
-        background: #7c3aed;
-      }
-      .btn.green {
-        background: #16a34a;
-      }
-      .btn.ghost {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid #334155;
-      }
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 14px;
-        margin-top: 16px;
-      }
-      .stat {
-        background: rgba(11, 21, 48, 0.92);
-        border: 1px solid #1e2a4a;
-        border-radius: 14px;
-        padding: 18px;
-      }
-      .stat b {
-        font-size: 28px;
-        color: #fff;
-        display: block;
-      }
-      .stat span {
-        font-size: 13px;
-        color: #94a3b8;
-      }
-      .stat:nth-child(1) b {
-        color: #f59e0b;
-      }
-      .stat:nth-child(2) b {
-        color: #3b82f6;
-      }
-      .stat:nth-child(3) b {
-        color: #22c55e;
-      }
-      .stat:nth-child(4) b {
-        color: #c4b5fd;
-      }
-      .sectionTitle {
-        font-size: 21px;
-        color: #fff;
-        margin: 28px 0 14px;
-      }
-      .cards {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 16px;
-      }
-      .card {
-        background: rgba(11, 21, 48, 0.94);
-        border: 1px solid #1e2a4a;
-        border-radius: 16px;
-        padding: 22px;
-        transition: 0.25s;
-      }
-      .card:hover {
-        transform: translateY(-4px);
-        border-color: #2563eb;
-      }
-      .icon {
-        width: 52px;
-        height: 52px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 25px;
-        margin-bottom: 16px;
-      }
-      .card h3 {
-        color: #fff;
-        font-size: 19px;
-        margin-bottom: 9px;
-      }
-      .card p {
-        color: #94a3b8;
-        font-size: 14px;
-        line-height: 1.6;
-        min-height: 66px;
-      }
-      .clouds {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 16px;
-      }
-      .cloud {
-        border-radius: 16px;
-        padding: 20px;
-        background: rgba(11, 21, 48, 0.94);
-      }
-      .cloud.aws {
-        border: 1.5px solid #f59e0b;
-      }
-      .cloud.azure {
-        border: 1.5px solid #2563eb;
-      }
-      .cloud.gcp {
-        border: 1.5px solid #16a34a;
-      }
-      .cloud h3 {
-        font-size: 25px;
-      }
-      .aws h3 {
-        color: #ff9f1a;
-      }
-      .azure h3 {
-        color: #3b82f6;
-      }
-      .gcp h3 {
-        color: #22c55e;
-      }
-      .cloud p {
-        color: #cbd5e1;
-        font-size: 14px;
-        line-height: 1.7;
-        margin-top: 8px;
-      }
-      .online {
-        display: inline-block;
-        background: rgba(22, 163, 74, 0.25);
-        color: #4ade80;
-        font-size: 12px;
-        padding: 3px 10px;
-        border-radius: 20px;
-        margin-top: 12px;
-      }
-      .flow {
-        background: rgba(11, 21, 48, 0.94);
-        border: 1px solid #1e2a4a;
-        border-radius: 16px;
-        padding: 24px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        text-align: center;
-        flex-wrap: wrap;
-      }
-      .flowBox {
-        background: #050b1d;
-        border: 1px solid #24365f;
-        border-radius: 12px;
-        padding: 14px 16px;
-        min-width: 132px;
-      }
-      .flowBox b {
-        color: #fff;
-        display: block;
-        margin-bottom: 4px;
-      }
-      .flowBox span {
-        font-size: 12px;
-        color: #94a3b8;
-      }
-      .arrow {
-        color: #38bdf8;
-        font-size: 22px;
-        font-weight: 800;
-      }
-      .demo {
-        background: rgba(11, 21, 48, 0.94);
-        border: 1px solid #1e2a4a;
-        border-radius: 16px;
-        padding: 22px;
-        margin-bottom: 14px;
-      }
-      .demo h3 {
-        color: #fff;
-        font-size: 18px;
-      }
-      .demo p {
-        color: #94a3b8;
-        font-size: 14px;
-        line-height: 1.6;
-        margin: 8px 0 16px;
-      }
-      .tag {
-        display: inline-block;
-        background: rgba(124, 58, 237, 0.22);
-        color: #c4b5fd;
-        border: 1px solid #7c3aed;
-        font-size: 11px;
-        padding: 3px 9px;
-        border-radius: 20px;
-        margin-left: 8px;
-        vertical-align: middle;
-      }
-      .footer {
-        text-align: center;
-        color: #64748b;
-        font-size: 13px;
-        padding: 26px 0 8px;
-      }
-      @media (max-width: 1000px) {
-        .sidebar {
-          display: none;
-        }
-        .main {
-          margin-left: 0;
-          padding: 16px;
-        }
-        .cards,
-        .clouds,
-        .stats {
-          grid-template-columns: 1fr;
-        }
-        .hero h1 {
-          font-size: 34px;
-        }
-        .hero {
-          padding: 26px 20px;
-        }
-      }
+      /* Reset default spacing */
+      *{box-sizing:border-box;margin:0;padding:0}
+      /* Main body: dark background, sidebar + main layout */
+      body{font-family:Inter,system-ui,Arial,sans-serif;background:#050b1d;color:#e5e7eb;display:flex;min-height:100vh;overflow-x:hidden}
+      /* Background glow effect */
+      body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 380px at 75% -5%,rgba(37,99,235,.35),transparent 60%),radial-gradient(600px 340px at 15% 110%,rgba(168,85,247,.22),transparent 60%);pointer-events:none}
+      /* Sidebar: fixed left navigation, width 215px same as dashboard */
+      .sidebar{width:215px;background:rgba(10,17,40,.92);border-right:1px solid #1e293b;padding:22px 14px;position:fixed;height:100vh;left:0;top:0;display:flex;flex-direction:column;z-index:2}
+      /* Logo area */
+      .logo{text-align:center;margin-bottom:26px}
+      .logoBox{background:#0b1530;border:1px solid #1e2a4a;border-radius:16px;padding:18px 10px 14px;margin-bottom:14px}
+      .logoSvg{width:118px;height:78px;display:block;margin:0 auto}
+      .logo h2{font-size:20px;color:#fff;line-height:1.25}
+      /* Sidebar menu links */
+      .menu a{display:block;padding:11px 12px;border-radius:8px;color:#cbd5e1;text-decoration:none;font-size:14px;margin-bottom:4px}
+      .menu a.active{background:#2563eb;color:#fff} /* Blue = current page */
+      .menu a:hover{background:#162447;color:#fff}
+      /* User info at bottom of sidebar */
+      .user{margin-top:auto;font-size:13px}.user span{color:#94a3b8}
+      /* Main content area */
+      .main{margin-left:215px;flex:1;padding:22px 26px;position:relative;z-index:1;max-width:1280px}
+      /* Top bar: tagline + status + clock */
+      .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+      .topbar i{color:#cbd5e1;font-size:14px}
+      .pill{border:1px solid #16a34a;color:#4ade80;background:rgba(22,163,74,.12);padding:7px 15px;border-radius:20px;font-size:13px}
+      .clock{font-size:13px;color:#cbd5e1;margin-left:10px}
+      /* Hero section: main heading banner */
+      .hero{background:linear-gradient(135deg,rgba(37,99,235,.28),rgba(11,21,48,.95) 55%,rgba(124,58,237,.25));border:1px solid #24365f;border-radius:20px;padding:38px 36px;position:relative;overflow:hidden}
+      .hero:after{content:"☁";position:absolute;right:18px;top:-38px;font-size:210px;color:rgba(147,197,253,.1)}
+      /* Small badge above hero heading */
+      .badge{display:inline-block;background:rgba(37,99,235,.25);border:1px solid #2563eb;color:#93c5fd;padding:6px 13px;border-radius:20px;font-size:12px;font-weight:700;letter-spacing:.6px}
+      .hero h1{font-size:46px;color:#fff;line-height:1.12;margin:18px 0 12px;max-width:720px}
+      /* Gradient text for AWS + Azure + GCP */
+      .hero h1 span{background:linear-gradient(90deg,#38bdf8,#a855f7,#22c55e);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .hero p{color:#cbd5e1;font-size:16px;line-height:1.65;max-width:720px}
+      /* Hero buttons row */
+      .heroBtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;position:relative;z-index:1}
+      .btn{border:none;padding:13px 20px;border-radius:10px;font-weight:800;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block;color:#fff}
+      .btn.blue{background:#2563eb}.btn.purple{background:#7c3aed}.btn.green{background:#16a34a}
+      .btn.ghost{background:rgba(255,255,255,.06);border:1px solid #334155}
+      /* Stats grid: 4 boxes */
+      .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+      .stat{background:rgba(11,21,48,.92);border:1px solid #1e2a4a;border-radius:14px;padding:18px}
+      .stat b{font-size:28px;color:#fff;display:block}.stat span{font-size:13px;color:#94a3b8}
+      .stat:nth-child(1) b{color:#f59e0b}.stat:nth-child(2) b{color:#3b82f6}.stat:nth-child(3) b{color:#22c55e}.stat:nth-child(4) b{color:#c4b5fd}
+      /* Section heading */
+      .sectionTitle{font-size:21px;color:#fff;margin:28px 0 14px}
+      /* Platform module cards */
+      .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      .card{background:rgba(11,21,48,.94);border:1px solid #1e2a4a;border-radius:16px;padding:22px;transition:.25s}
+      .card:hover{transform:translateY(-4px);border-color:#2563eb}
+      .icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px;margin-bottom:16px}
+      .card h3{color:#fff;font-size:19px;margin-bottom:9px}
+      .card p{color:#94a3b8;font-size:14px;line-height:1.6;min-height:66px}
+      /* Connected clouds cards */
+      .clouds{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+      .cloud{border-radius:16px;padding:20px;background:rgba(11,21,48,.94)}
+      .cloud.aws{border:1.5px solid #f59e0b}.cloud.azure{border:1.5px solid #2563eb}.cloud.gcp{border:1.5px solid #16a34a}
+      .cloud h3{font-size:25px}.aws h3{color:#ff9f1a}.azure h3{color:#3b82f6}.gcp h3{color:#22c55e}
+      .cloud p{color:#cbd5e1;font-size:14px;line-height:1.7;margin-top:8px}
+      .online{display:inline-block;background:rgba(22,163,74,.25);color:#4ade80;font-size:12px;padding:3px 10px;border-radius:20px;margin-top:12px}
+      /* Architecture flow diagram */
+      .flow{background:rgba(11,21,48,.94);border:1px solid #1e2a4a;border-radius:16px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center;flex-wrap:wrap}
+      .flowBox{background:#050b1d;border:1px solid #24365f;border-radius:12px;padding:14px 16px;min-width:132px}
+      .flowBox b{color:#fff;display:block;margin-bottom:4px}.flowBox span{font-size:12px;color:#94a3b8}
+      .arrow{color:#38bdf8;font-size:22px;font-weight:800}
+      /* Demo project card */
+      .demo{background:rgba(11,21,48,.94);border:1px solid #1e2a4a;border-radius:16px;padding:22px;margin-bottom:14px}
+      .demo h3{color:#fff;font-size:18px}
+      .demo p{color:#94a3b8;font-size:14px;line-height:1.6;margin:8px 0 16px}
+      .tag{display:inline-block;background:rgba(124,58,237,.22);color:#c4b5fd;border:1px solid #7c3aed;font-size:11px;padding:3px 9px;border-radius:20px;margin-left:8px;vertical-align:middle}
+      /* Footer */
+      .footer{text-align:center;color:#64748b;font-size:13px;padding:26px 0 8px}
+      /* Mobile view */
+      @media(max-width:1000px){.sidebar{display:none}.main{margin-left:0;padding:16px}.cards,.clouds,.stats{grid-template-columns:1fr}.hero h1{font-size:34px}.hero{padding:26px 20px}}
     </style>
+    <!-- ================= CSS END ================= -->
   </head>
   <body>
+    <!-- ================= SIDEBAR START ================= -->
     <div class="sidebar">
+      <!-- Logo -->
       <div class="logo">
         <div class="logoBox">
-          <svg
-            class="logoSvg"
-            viewBox="0 0 160 100"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <defs>
-              <linearGradient id="cloudGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="55%" stop-color="#2563eb" />
-                <stop offset="100%" stop-color="#1d4ed8" />
-              </linearGradient>
-            </defs>
-            <path
-              fill="url(#cloudGrad)"
-              d="M46 82a24 24 0 0 1-3-47.8A34 34 0 0 1 108 22a27 27 0 0 1 24 27 22 22 0 0 1-10 33H46z"
-            />
-            <circle cx="58" cy="62" r="5" fill="#f59e0b" />
-            <circle cx="82" cy="52" r="5" fill="#ffffff" />
-            <circle cx="104" cy="62" r="5" fill="#22c55e" />
-            <path
-              d="M58 62 L82 52 L104 62"
-              stroke="#dbeafe"
-              stroke-width="3"
-              fill="none"
-              stroke-linecap="round"
-            />
+          <svg class="logoSvg" viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="cloudGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+            <path fill="url(#cloudGrad)" d="M46 82a24 24 0 0 1-3-47.8A34 34 0 0 1 108 22a27 27 0 0 1 24 27 22 22 0 0 1-10 33H46z"/>
+            <circle cx="58" cy="62" r="5" fill="#f59e0b"/><circle cx="82" cy="52" r="5" fill="#ffffff"/><circle cx="104" cy="62" r="5" fill="#22c55e"/>
+            <path d="M58 62 L82 52 L104 62" stroke="#dbeafe" stroke-width="3" fill="none" stroke-linecap="round"/>
           </svg>
         </div>
-        <h2>Multi-Cloud<br />Platform</h2>
+        <h2>Multi-Cloud<br/>Platform</h2>
       </div>
+      <!-- Main navigation menu -->
       <div class="menu">
         <a href="index.html" class="active">Platform Home</a>
         <a href="dashboard.html">Dashboard</a>
         <a href="analyzer.html">Website Analyzer</a>
-        <a href="deploy.html">Deploy Center</a>
         <a href="#demoProjects">Demo Projects</a>
         <a href="#architecture">Architecture</a>
       </div>
-      <div class="user"><b>User</b><br /><span>Admin</span></div>
+      <div class="user"><b>User</b><br/><span>Admin</span></div>
     </div>
+    <!-- ================= SIDEBAR END ================= -->
 
+    <!-- ================= MAIN CONTENT START ================= -->
     <div class="main">
+      <!-- Top bar -->
       <div class="topbar">
         <i>Smart. Reliable. Cost-Effective.</i>
-        <div>
-          <span class="pill">● All systems operational</span
-          ><span class="clock" id="clock"></span>
-        </div>
+        <div><span class="pill">● All systems operational</span><span class="clock" id="clock"></span></div>
       </div>
 
+      <!-- Hero section -->
       <section class="hero">
         <span class="badge">TYPE 2 · COST-BASED HIDDEN ROUTING</span>
-        <h1>
-          Deploy any project to <span>AWS + Azure + GCP</span> at the same time
-        </h1>
-        <p>
-          One platform that routes every task to the cheapest healthy cloud. If
-          one cloud goes down, traffic moves automatically. No single point of
-          failure, total cost ₹0 on free tiers.
-        </p>
+        <h1>Deploy any project to <span>AWS + Azure + GCP</span> at the same time</h1>
+        <p>One platform that routes every task to the cheapest healthy cloud. If one cloud goes down, traffic moves automatically. No single point of failure, total cost ₹0 on free tiers.</p>
         <div class="heroBtns">
-          <button class="btn green" onclick="openBookStore()">
-            🛒 Open Book Store
-          </button>
+          <button class="btn green" onclick="openBookStore()">🛒 Open Book Store</button>
           <a class="btn blue" href="dashboard.html">Open Dashboard →</a>
           <a class="btn purple" href="analyzer.html">Analyze a Website</a>
-          <a class="btn ghost" href="deploy.html">Deploy a Project</a>
         </div>
-        <p
-          id="storeStatus"
-          style="margin-top: 14px; color: #4ade80; font-size: 13px"
-        ></p>
+        <p id="storeStatus" style="margin-top:14px;color:#4ade80;font-size:13px"></p>
       </section>
 
+      <!-- Stats section -->
       <div class="stats">
         <div class="stat"><b>3</b><span>Cloud providers</span></div>
         <div class="stat"><b>₹0</b><span>Monthly cost</span></div>
         <div class="stat"><b>100%</b><span>Uptime target</span></div>
-        <div class="stat"><b>18</b><span>Platform features</span></div>
+        <div class="stat"><b>17</b><span>Platform features</span></div>
       </div>
 
+      <!-- Platform modules section -->
       <h2 class="sectionTitle">Platform modules</h2>
       <div class="cards">
-        <div class="card">
-          <div class="icon" style="background: rgba(37, 99, 235, 0.22)">🖥️</div>
-          <h3>Dashboard</h3>
-          <p>
-            Real manual counts, demo log, topology, live traffic, failover
-            control, cost analysis and setup in one place.
-          </p>
-          <a class="btn blue" href="dashboard.html">Open Dashboard →</a>
-        </div>
-        <div class="card">
-          <div class="icon" style="background: rgba(124, 58, 237, 0.22)">
-            🔍
-          </div>
-          <h3>Website Analyzer</h3>
-          <p>
-            Paste any URL and see its live traffic pattern and which cloud it is
-            using behind the scenes.
-          </p>
-          <a class="btn purple" href="analyzer.html">Open Analyzer →</a>
-        </div>
-        <div class="card">
-          <div class="icon" style="background: rgba(22, 163, 74, 0.22)">🚀</div>
-          <h3>Deploy Center</h3>
-          <p>
-            Upload any project and deploy it to AWS, Azure and GCP together in
-            about 30 seconds.
-          </p>
-          <a class="btn green" href="deploy.html">Open Deploy Center →</a>
-        </div>
+        <div class="card"><div class="icon" style="background:rgba(37,99,235,.22)">🖥️</div><h3>Dashboard</h3><p>Real manual counts, demo log, topology, live traffic, failover control, cost analysis and setup in one place.</p><a class="btn blue" href="dashboard.html">Open Dashboard →</a></div>
+        <div class="card"><div class="icon" style="background:rgba(124,58,237,.22)">🔍</div><h3>Website Analyzer</h3><p>Paste any URL and see its live traffic pattern and which cloud it is using behind the scenes.</p><a class="btn purple" href="analyzer.html">Open Analyzer →</a></div>
       </div>
 
+      <!-- Connected clouds section -->
       <h2 class="sectionTitle">Connected clouds</h2>
       <div class="clouds">
-        <div class="cloud aws">
-          <h3>AWS</h3>
-          <p>
-            <b style="color: #fff">Mumbai · ap-south-1</b><br />S3 static
-            website<br />Hosting, browse, checkout
-          </p>
-          <span class="online">Online</span>
-        </div>
-        <div class="cloud azure">
-          <h3>Azure</h3>
-          <p>
-            <b style="color: #fff">Central India</b><br />Static Web Apps<br />Login,
-            cart
-          </p>
-          <span class="online">Online</span>
-        </div>
-        <div class="cloud gcp">
-          <h3>GCP</h3>
-          <p>
-            <b style="color: #fff">Asia South · Mumbai</b><br />Cloud Storage +
-            Firebase<br />Rating, live count, recommendations
-          </p>
-          <span class="online">Online</span>
-        </div>
+        <div class="cloud aws"><h3>AWS</h3><p><b style="color:#fff">Mumbai · ap-south-1</b><br/>S3 static website<br/>Hosting, browse, checkout</p><span class="online">Online</span></div>
+        <div class="cloud azure"><h3>Azure</h3><p><b style="color:#fff">Central India</b><br/>Static Web Apps<br/>Login, cart</p><span class="online">Online</span></div>
+        <div class="cloud gcp"><h3>GCP</h3><p><b style="color:#fff">Asia South · Mumbai</b><br/>Cloud Storage + Firebase<br/>Rating, live count, recommendations</p><span class="online">Online</span></div>
       </div>
 
+      <!-- Architecture flow section -->
       <h2 class="sectionTitle" id="architecture">How routing works</h2>
       <div class="flow">
-        <div class="flowBox"><b>👤 User</b><span>One single link</span></div>
-        <div class="arrow">→</div>
-        <div class="flowBox">
-          <b>🧭 Smart Router</b><span>Cheapest healthy cloud</span>
-        </div>
-        <div class="arrow">→</div>
-        <div class="flowBox">
-          <b style="color: #ff9f1a">AWS</b><span>Browse · Checkout</span>
-        </div>
-        <div class="flowBox">
-          <b style="color: #3b82f6">Azure</b><span>Login · Cart</span>
-        </div>
-        <div class="flowBox">
-          <b style="color: #22c55e">GCP</b><span>Rating · Live</span>
-        </div>
-        <div class="arrow">→</div>
-        <div class="flowBox">
-          <b>📊 Dashboard</b><span>Live Firebase count</span>
-        </div>
+        <div class="flowBox"><b>👤 User</b><span>One single link</span></div><div class="arrow">→</div>
+        <div class="flowBox"><b>🧭 Smart Router</b><span>Cheapest healthy cloud</span></div><div class="arrow">→</div>
+        <div class="flowBox"><b style="color:#ff9f1a">AWS</b><span>Browse · Checkout</span></div>
+        <div class="flowBox"><b style="color:#3b82f6">Azure</b><span>Login · Cart</span></div>
+        <div class="flowBox"><b style="color:#22c55e">GCP</b><span>Rating · Live</span></div><div class="arrow">→</div>
+        <div class="flowBox"><b>📊 Dashboard</b><span>Live Firebase count</span></div>
       </div>
 
+      <!-- Demo projects section -->
       <h2 class="sectionTitle" id="demoProjects">Demo projects</h2>
       <div class="demo">
-        <h3>
-          Demo 1 - Book Store
-          <span class="tag">ONE LINK · HIDDEN MULTI-CLOUD ROUTING</span>
-        </h3>
-        <p>
-          User opens only one link. Behind it, Smart Router automatically
-          selects AWS, Azure or GCP. Separate cloud links are shown only in
-          Dashboard for verification.
-        </p>
-        <div class="heroBtns" style="margin-top: 0">
-          <button class="btn blue" onclick="openBookStore()">
-            🛒 Open Book Store
-          </button>
-          <a class="btn ghost" href="dashboard.html"
-            >View Cloud Proof in Dashboard</a
-          >
+        <h3>Demo 1 - Book Store <span class="tag">ONE LINK · HIDDEN MULTI-CLOUD ROUTING</span></h3>
+        <p>Book Store is deployed manually via AWS Console, Azure Portal and Firebase Console to avoid exposing cloud credentials in frontend. User opens only one link. Behind it, Smart Router selects the healthy cloud.</p>
+        <div class="heroBtns" style="margin-top:0">
+          <button class="btn blue" onclick="openBookStore()">🛒 Open Book Store</button>
+          <a class="btn ghost" href="dashboard.html">View Cloud Proof in Dashboard</a>
         </div>
       </div>
 
-      <div class="footer">
-        Multi-Cloud Platform · Admin · AWS + Azure + GCP · ₹0 free-tier
-        architecture
-      </div>
+      <!-- Footer -->
+      <div class="footer">Multi-Cloud Platform · Admin · AWS + Azure + GCP · ₹0 free-tier architecture</div>
     </div>
+    <!-- ================= MAIN CONTENT END ================= -->
 
+    <!-- ================= JAVASCRIPT START ================= -->
     <script>
-      // ===== HARDCODED LINKS - Clearing Recent Pages will NOT delete these =====
+      // Hardcoded Book Store deployed links
       const BOOKSTORE = {
         aws: "http://bookstore-iliyas-2026.s3-website.ap-south-1.amazonaws.com/",
-        azure: "", // paste Azure website link here when ready
-        gcp: "", // paste GCP website link here, NOT database link
-        firebaseDb:
-          "https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app",
+        azure: "",
+        gcp: "",
+        firebaseDb: "https://multi-cloud-bookstore-default-rtdb.asia-southeast1.firebasedatabase.app"
       };
+      // Save links to localStorage so Dashboard can use them
       localStorage.setItem("awsUrl", BOOKSTORE.aws);
-      if (BOOKSTORE.azure) localStorage.setItem("azureUrl", BOOKSTORE.azure);
-      if (BOOKSTORE.gcp) localStorage.setItem("gcpUrl", BOOKSTORE.gcp);
+      if(BOOKSTORE.azure) localStorage.setItem("azureUrl", BOOKSTORE.azure);
+      if(BOOKSTORE.gcp) localStorage.setItem("gcpUrl", BOOKSTORE.gcp);
       localStorage.setItem("firebaseUrl", BOOKSTORE.firebaseDb);
 
-      setInterval(() => {
-        document.getElementById("clock").innerText =
-          new Date().toLocaleDateString("en-GB", {
-            day: "numeric",
-            month: "short",
-            year: "numeric",
-          }) +
-          ", " +
-          new Date().toLocaleTimeString("en-GB", {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-      }, 1000);
+      // Live clock in top bar, updates every 1 second
+      setInterval(()=>{document.getElementById("clock").innerText=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+", "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});},1000);
 
-      async function openBookStore() {
-        const status = document.getElementById("storeStatus");
-        if (status)
-          status.innerText =
-            "🧭 Smart Router: Checking cheapest healthy cloud...";
-        const clouds = [
-          { name: "AWS Mumbai", url: BOOKSTORE.aws },
-          { name: "Azure Central India", url: BOOKSTORE.azure },
-          { name: "GCP Mumbai", url: BOOKSTORE.gcp },
-        ].filter((c) => c.url);
-        for (let cloud of clouds) {
-          try {
-            await fetch(cloud.url, { mode: "no-cors", cache: "no-store" });
-            if (status)
-              status.innerText =
-                "✅ Routed to " + cloud.name + " - Opening Book Store...";
-            window.open(cloud.url, "_blank");
-            return;
-          } catch (e) {
-            if (status)
-              status.innerText =
-                "⚠️ " + cloud.name + " down, trying next cloud...";
-          }
+      // Smart Router: check clouds in order, open first healthy cloud
+      async function openBookStore(){
+        const status=document.getElementById("storeStatus");
+        if(status) status.innerText="🧭 Smart Router: Checking cheapest healthy cloud...";
+        // Cloud list, remove empty links
+        const clouds=[{name:"AWS Mumbai",url:BOOKSTORE.aws},{name:"Azure Central India",url:BOOKSTORE.azure},{name:"GCP Mumbai",url:BOOKSTORE.gcp}].filter(c=>c.url);
+        // Try each cloud one by one
+        for(let cloud of clouds){
+          try{await fetch(cloud.url,{mode:"no-cors",cache:"no-store"});if(status) status.innerText="✅ Routed to "+cloud.name+" - Opening Book Store...";window.open(cloud.url,"_blank");return;}catch(e){if(status) status.innerText="⚠️ "+cloud.name+" down, trying next cloud...";}
         }
+        // If all clouds fail
         alert("All clouds are down. Check Dashboard.");
       }
     </script>
+    <!-- ================= JAVASCRIPT END ================= -->
   </body>
 </html>

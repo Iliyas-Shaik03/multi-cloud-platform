@@ -1,27 +1,51 @@
 <!DOCTYPE html>
+<!-- ===================================================== -->
+<!-- FILE: analyzer.html                                   -->
+<!-- PURPOSE: Website Analyzer                             -->
+<!-- Detects cloud used by a website: AWS / Azure / GCP    -->
+<!-- Shows IP, Location, ISP, Traffic, Rank, Report        -->
+<!-- ===================================================== -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Website Analyzer</title>
+
+<!-- ================= CSS START ================= -->
 <style>
+/* Apply box sizing to all elements */
 *{box-sizing:border-box}
+/* Main body style */
 body{font-family:Arial;background:#0b1220;color:white;margin:0;padding:14px}
+/* Top header box */
 .top{background:#0f172a;padding:16px;border-radius:12px;text-align:center}
+/* Top navigation links */
 .top a{color:#facc15;margin:0 6px}
+/* Search row: input + analyze button */
 .searchRow{display:flex;gap:8px;justify-content:center;max-width:760px;margin:0 auto}
+/* Website input field */
 input{flex:1;padding:13px;border-radius:10px;border:none;color:black;font-size:15px}
+/* All buttons */
 button{padding:13px 18px;border-radius:10px;border:none;background:#2563eb;color:white;font-weight:bold;cursor:pointer}
+/* Disabled button style while analyzing */
 button:disabled{opacity:.55;cursor:not-allowed}
+/* Quick website buttons area */
 .quick{margin-top:10px}
 .quick button{background:#1e293b;margin:2px}
+/* Result cards grid: 3 columns */
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+/* Single result card */
 .card{background:#162033;padding:16px;border-radius:14px}
+/* Big text: cloud name and visits */
 .big{font-size:24px;font-weight:800;word-break:break-word}
+/* Row inside card: label left, value right */
 .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #1e293b}
 .row b{text-align:right;word-break:break-word}
+/* Result hidden before analyze */
 #result{display:none}
+/* Status message */
 #status{color:#facc15;min-height:20px}
+/* Mobile view */
 @media(max-width:800px){
   .grid{grid-template-columns:1fr}
   .searchRow{flex-direction:column}
@@ -29,22 +53,27 @@ button:disabled{opacity:.55;cursor:not-allowed}
   .quick button{width:auto}
 }
 </style>
+<!-- ================= CSS END ================= -->
 </head>
 <body>
 
+<!-- ================= TOP SECTION START ================= -->
 <div class="top">
 <h1>🔍 Website Analyzer</h1>
+<!-- Navigation links -->
 <p>
 <a href="index.html">Platform Home</a>
 <a href="dashboard.html">Dashboard</a>
 <a href="deploy.html">Deploy Center</a>
 </p>
 
+<!-- Search input and Analyze button -->
 <div class="searchRow">
 <input id="urlInput" placeholder="Ex: netflix.com or paste any platform link" autocomplete="off">
 <button id="analyzeBtn" type="button" onclick="analyze()">ANALYZE →</button>
 </div>
 
+<!-- Quick test websites -->
 <div class="quick">
 <button type="button" onclick="quick('brave.com')">brave.com</button>
 <button type="button" onclick="quick('netflix.com')">netflix.com</button>
@@ -53,12 +82,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <button type="button" onclick="quick('amazon.com')">amazon.com</button>
 </div>
 
+<!-- Status message -->
 <p id="status">Enter website and click Analyze</p>
 </div>
+<!-- ================= TOP SECTION END ================= -->
 
+<!-- ================= RESULT SECTION START ================= -->
 <div id="result">
 <div class="grid">
 
+<!-- Card 1: Cloud detection result -->
 <div class="card">
 <h3>☁️ Cloud Used</h3>
 <div class="big" id="cloudName">-</div>
@@ -69,6 +102,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div class="row"><span>ISP / Owner</span><b id="isp">-</b></div>
 </div>
 
+<!-- Card 2: Traffic result -->
 <div class="card">
 <h3>📊 Traffic</h3>
 <div class="big" id="visits">-</div>
@@ -78,6 +112,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <p style="color:#94a3b8;font-size:13px">Traffic and rank are estimated if SimilarWeb data is not available.</p>
 </div>
 
+<!-- Card 3: Final report -->
 <div class="card">
 <h3>Report</h3>
 <p id="reportText" style="line-height:1.6"></p>
@@ -86,13 +121,17 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 </div>
 </div>
+<!-- ================= RESULT SECTION END ================= -->
 
+<!-- ================= JAVASCRIPT START ================= -->
 <script>
+// Get HTML elements
 const urlInput=document.getElementById('urlInput');
 const analyzeBtn=document.getElementById('analyzeBtn');
 const statusEl=document.getElementById('status');
 const resultEl=document.getElementById('result');
 
+// Press Enter key to analyze
 urlInput.addEventListener('keydown',function(e){
   if(e.key==='Enter'){
     e.preventDefault();
@@ -100,11 +139,14 @@ urlInput.addEventListener('keydown',function(e){
   }
 });
 
+// Quick button: fill input and analyze directly
 function quick(u){
   urlInput.value=u;
   analyze();
 }
 
+// Clean user input: remove https://, www., path, query, port
+// Example: https://www.netflix.com/login -> netflix.com
 function cleanDomain(raw){
   return raw.trim()
     .toLowerCase()
@@ -116,22 +158,26 @@ function cleanDomain(raw){
     .split(':')[0];
 }
 
+// Helper: set text of an element by id
 function setText(id,value){
   document.getElementById(id).innerText=value||'-';
 }
 
+// Clear old result before new analyze
 function clearResult(){
   ['cloudName','domainName','ip','loc','isp','visits','bounce','rank','topCountry'].forEach(id=>setText(id,'-'));
   setText('cloudReason','');
   setText('reportText','');
 }
 
+// Detect cloud using domain, ISP owner, and CNAME
 function detectCloud(domain,isp,cname){
   let d=domain.toLowerCase();
   let o=(isp||'').toLowerCase();
   let c=(cname||'').toLowerCase();
   let all=o+' '+c;
 
+  // Detect AWS, Azure, GCP from DNS CNAME
   if(d.includes('s3-website')||c.includes('amazonaws.com')||c.includes('cloudfront.net'))
     return ['AWS','Detected from AWS / CloudFront DNS'];
   if(d.includes('azurestaticapps.net')||c.includes('azurewebsites.net')||c.includes('azureedge.net'))
@@ -139,6 +185,7 @@ function detectCloud(domain,isp,cname){
   if(d.includes('storage.googleapis.com')||c.includes('googleusercontent.com'))
     return ['GOOGLE CLOUD (GCP)','Detected from Google DNS'];
 
+  // Detect other hosting platforms from link
   if(d.includes('netlify.app'))return ['NETLIFY','Detected from Netlify link'];
   if(d.includes('github.io'))return ['GITHUB PAGES','Detected from GitHub Pages link'];
   if(d.includes('vercel.app'))return ['VERCEL','Detected from Vercel link'];
@@ -146,6 +193,7 @@ function detectCloud(domain,isp,cname){
   if(d.includes('herokuapp.com'))return ['HEROKU','Detected from Heroku link'];
   if(d.includes('onrender.com'))return ['RENDER','Detected from Render link'];
 
+  // Detect cloud from IP owner / ISP name
   if(all.includes('amazon'))return ['AWS','IP owner: '+isp];
   if(all.includes('google'))return ['GOOGLE CLOUD (GCP)','IP owner: '+isp];
   if(all.includes('microsoft'))return ['MICROSOFT AZURE','IP owner: '+isp];
@@ -154,13 +202,18 @@ function detectCloud(domain,isp,cname){
   if(all.includes('akamai'))return ['AKAMAI CDN','IP owner: '+isp];
   if(all.includes('netflix'))return ['Other - Netflix Streaming Services Inc.','Netflix uses AWS for backend and its own Open Connect CDN for streaming. IP owner: '+isp];
 
+  // If ISP is known but not AWS/Azure/GCP
   if(isp&&isp!=='-')return ['Other - '+isp,'IP owner is not AWS, Azure or GCP'];
+  // If nothing detected
   return ['Unknown','Could not detect IP owner'];
 }
 
+// Main analyze function
 async function analyze(){
+  // Clean domain from input
   let domain=cleanDomain(urlInput.value);
 
+  // Validate domain
   if(!domain||!domain.includes('.')){
     statusEl.innerText='Please enter correct website. Ex: netflix.com';
     resultEl.style.display='none';
@@ -168,26 +221,30 @@ async function analyze(){
     return;
   }
 
+  // Clear old result and show analyzing state
   clearResult();
   resultEl.style.display='none';
   analyzeBtn.disabled=true;
   analyzeBtn.innerText='ANALYZING...';
   statusEl.innerText='Analyzing '+domain+' ...';
 
+  // Default values
   let ip='-',loc='-',isp='-',cname='';
 
   try{
+    // Step 1: Get IP and CNAME using Google DNS API
     let dnsRes=await fetch('https://dns.google/resolve?name='+encodeURIComponent(domain)+'&type=A');
     let dns=await dnsRes.json();
 
     if(dns.Answer&&dns.Answer.length){
       for(let ans of dns.Answer){
-        if(ans.type===1)ip=ans.data;
-        if(ans.type===5)cname=ans.data;
+        if(ans.type===1)ip=ans.data;       // Type 1 = A record = IP
+        if(ans.type===5)cname=ans.data;    // Type 5 = CNAME record
       }
       if(ip==='-'&&dns.Answer[0])ip=dns.Answer[0].data;
     }
 
+    // Step 2: Get location and ISP from IP using ipapi
     if(ip!=='-'&&/^\d+\.\d+\.\d+\.\d+$/.test(ip)){
       try{
         let infoRes=await fetch('https://ipapi.co/'+ip+'/json/');
@@ -202,14 +259,17 @@ async function analyze(){
     console.log('DNS error',e);
   }
 
+  // Step 3: Detect cloud
   let [cloud,reason]=detectCloud(domain,isp,cname);
 
+  // Default estimated traffic values
   let visits='Less than 5,000 / Month (Est)';
   let bounce='42.5% (Est)';
   let rank='Not Available';
   let top='India (Est)';
 
   try{
+    // Step 4: Try to get real traffic from SimilarWeb
     let swRes=await fetch('https://data.similarweb.com/api/v1/data?domain='+encodeURIComponent(domain));
     if(swRes.ok){
       let sw=await swRes.json();
@@ -222,6 +282,7 @@ async function analyze(){
     }
   }catch(e){}
 
+  // Step 5: Show all results on page
   setText('cloudName',cloud);
   setText('cloudReason',reason);
   setText('domainName',domain);
@@ -233,6 +294,7 @@ async function analyze(){
   setText('rank',rank);
   setText('topCountry',top);
 
+  // Step 6: Create final report text
   setText('reportText',
     domain+' uses '+cloud+
     '. IP: '+ip+
@@ -243,12 +305,14 @@ async function analyze(){
     '. My platform uses Type-2 multi-cloud: AWS Hosting, Azure Login, GCP DB+AI.'
   );
 
+  // Show result and reset button
   resultEl.style.display='block';
   statusEl.innerText='Complete: '+domain+' - '+cloud;
   analyzeBtn.disabled=false;
   analyzeBtn.innerText='ANALYZE →';
 }
 
+// Copy report text to clipboard
 function copyReport(){
   let text=document.getElementById('reportText').innerText;
   if(!text){alert('Analyze a website first');return;}
@@ -256,5 +320,6 @@ function copyReport(){
   alert('Report copied');
 }
 </script>
+<!-- ================= JAVASCRIPT END ================= -->
 </body>
 </html>
